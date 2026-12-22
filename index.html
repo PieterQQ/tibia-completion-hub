@@ -1283,7 +1283,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'page':VS.bestiary.page=+el.dataset.p;render();window.scrollTo(0,0);break;
   case 'pg':VS[el.dataset.k].page=+el.dataset.p;render();break;
   case 'view':VS.bestiary.view=el.dataset.v;if(el.dataset.v==='classes')VS.bestiary.cls='';VS.bestiary.page=0;render();break;
-  case 'pick-cls':VS.bestiary.cls=el.dataset.c;VS.bestiary.page=0;if(el.dataset.c&&VS.bestiary.sort==='time'){}render();window.scrollTo(0,0);break;
+  case 'pick-cls':VS.bestiary.cls=el.dataset.c;VS.bestiary.page=0;if(el.dataset.c){VS.bestiary.sort='name';VS.bestiary.dir=1}render();window.scrollTo(0,0);break;
   case 'tab':VS[el.dataset.k].tab=el.dataset.v;VS[el.dataset.k].page=0;render();break;
   case 'reset-filters':Object.assign(VS.bestiary,{q:'',cls:'',d:'',o:'',st:'todo',ew:'',sc:'',solo:'',reg:'',page:0});render();break;
   case 'kadd':{const c=G.byId[id];setKills(id,killsOf(c)+(+el.dataset.n));break}
