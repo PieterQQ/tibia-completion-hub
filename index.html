@@ -548,7 +548,7 @@ function vDashboard(){
   <div class="chart" style="margin-top:10px">${byD.map(x=>`<div class="r"><span class="d-${x[3]}">${x[0]}</span>${pbar(x[1]/x[2]*100)}<span class="num small">${x[1]}/${x[2]}</span></div>`).join('')}</div></div></div></div>
   <div class="card"><h2>Dzisiaj</h2>${staminaCard(sp)}</div></div>
  <div class="grid g4">
-  ${kpi('Charm Points (Bestiary)',fmt(t.cp),'brakuje '+fmt(t.cpAll-t.cp)+' z '+fmt(t.cpAll),t.cp/t.cpAll*100,'bestiary')}
+  ${kpi('Charm Points (razem, jak w grze)',fmt(t.cp+t.ewCPg),'Bestiary '+fmt(t.cp)+' + Echo Wardeni '+fmt(t.ewCPg)+' · brakuje '+fmt(t.cpAll+t.ewCPall-t.cp-t.ewCPg),(t.cp+t.ewCPg)/(t.cpAll+t.ewCPall)*100,'bestiary')}
   ${kpi('Echo Wardeni',fmt(t.ew)+' / '+fmt(t.ewAll),fmt(t.ewCPg)+' z '+fmt(t.ewCPall)+' CP z Echo Wardenów',t.ew/t.ewAll*100,'echo')}
   ${kpi('Soul Core\'y (posiadane, nieużyte)',fmt(t.sc),'w grze: '+fmt(t.scGame)+' rodzajów',null,'soulcores')}
   ${kpi('Ukończone Soulpity',fmt(t.pit),'Animus Mastery: '+fmt(t.pit)+' / '+fmt(t.scGame),t.pit/t.scGame*100,'soulpits')}
