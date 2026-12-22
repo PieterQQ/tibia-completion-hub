@@ -74,6 +74,7 @@ tr.done td{opacity:.62}
 .kills input{width:78px;text-align:right;min-height:30px;padding:3px 6px}
 .mini{height:5px;background:var(--p3);border-radius:9px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle}
 .mini i{display:block;height:100%;background:var(--em)}
+.bankch{position:relative}.btip{position:absolute;pointer-events:none;background:var(--p3);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;min-width:120px}
 .clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px}.clst{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;color:inherit;cursor:pointer;font:inherit}.clst:hover{border-color:var(--gold)}.clst b{font-size:15px}.clst .cn{font-size:20px;font-weight:700}.clst.full{opacity:.7}.clshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.clshead b{font-size:17px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
 .ccard{background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -498,14 +499,14 @@ function staminaPlan(){const st=S.settings,S0=parseStam(st.stamina),B=+st.boostH
 
 /* ===== UI helpers ===== */
 const $=s=>document.querySelector(s);
-const ICON={
+const ICON={bank:'M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18',
  dashboard:'M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z',bestiary:'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 8h8M8 12h8M8 16h5',
  soulcores:'M12 2l7 7-7 13-7-13z M12 2v20',soulpits:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 5a4 4 0 100 8 4 4 0 000-8z',echo:'M2 12h3l3-7 4 14 3-7h7',
  optimizer:'M4 20V10M10 20V4M16 20v-7M22 20H2',routes:'M5 19a2 2 0 100-4 2 2 0 000 4zM19 9a2 2 0 100-4 2 2 0 000 4zM7 17c6 0 4-10 10-10',
  bosstiary:'M12 2l3 6 6 1-4 5 1 7-6-3-6 3 1-7-4-5 6-1z',solo:'M12 2a4 4 0 110 8 4 4 0 010-8zM4 22c0-5 4-8 8-8s8 3 8 8',rotation:'M20 12a8 8 0 11-3-6.2M20 4v5h-5',
  log:'M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5',stats:'M4 20h16M7 16V9M12 16V5M17 16v-4',settings:'M12 8a4 4 0 100 8 4 4 0 000-8zM3 12h2M19 12h2M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
  backup:'M12 3v12M7 10l5 5 5-5M4 21h16',split:'M4 7h16M4 12h16M4 17h16M9 4v16M15 4v16',gold:'M12 3a9 9 0 100 18 9 9 0 000-18zM9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.6-3 2-3 1-3 2 1.3 1.8 3 1.8 3-.8 3-1.8M12 6v12'};
-const NAV=[['dashboard','Dashboard'],['bestiary','Bestiary'],['soulcores','Soul Cores'],['soulpits','Soulpits'],['echo','Echo Wardens'],'-',['optimizer','Bestiary Optimizer'],['routes','Route Planner'],'-',['bosstiary','Bosstiary'],['solo','Solo Boss Analyzer'],['rotation','Boss Rotation'],['gold','Gold Tracker'],['split','Podział lootu'],'-',['log','Activity Log'],['stats','Statistics'],['settings','Settings'],['backup','Backup & Import']];
+const NAV=[['dashboard','Dashboard'],['bestiary','Bestiary'],['soulcores','Soul Cores'],['soulpits','Soulpits'],['echo','Echo Wardens'],'-',['optimizer','Bestiary Optimizer'],['routes','Route Planner'],'-',['bosstiary','Bosstiary'],['solo','Solo Boss Analyzer'],['rotation','Boss Rotation'],['bank','Stan konta'],['gold','Gold Tracker'],['split','Podział lootu'],'-',['log','Activity Log'],['stats','Statistics'],['settings','Settings'],['backup','Backup & Import']];
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
 const MBAR=[['dashboard','Start'],['bestiary','Bestiary'],['bosstiary','Bosstiary'],['split','Loot']];
 function renderNav(){const cur=route();const mb=document.getElementById('mbar');if(mb)mb.innerHTML=MBAR.map(x=>`<a href="#${x[0]}" class="${cur===x[0]?'on':''}">${ico(x[0])}<span>${x[1]}</span></a>`).join('')+`<button data-mnav="open" class="${MBAR.some(x=>x[0]===cur)?'':'on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Więcej</span></button>`;$('#nav').innerHTML=NAV.map(x=>x==='-'?'<div class="sep"></div>':`<a href="#${x[0]}" class="${cur===x[0]?'on':''}">${ico(x[0])}<span>${x[1]}</span></a>`).join('')}
@@ -1111,6 +1112,64 @@ function sampleClear(){S.split=S.split.filter(e=>!e.sample);S.gold=S.gold.filter
 const hasSample=()=>S.split.some(e=>e.sample)||S.gold.some(e=>e.sample);
 const sampleBtn=()=>hasSample()?'<div class="note" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>Widzisz <b>dane przykładowe</b> (osoby „Przykład…”, notatka „dane przykładowe”).</span><button class="btn sm dng" data-act="sample-clear">Usuń dane przykładowe</button></div>':'<p class="small muted"><button class="btn sm" data-act="sample-load">Wczytaj dane przykładowe</button> – kilka przedmiotów i dropów, żeby zobaczyć jak to działa; usuniesz je jednym kliknięciem.</p>';
 
+/* ===== Stan konta (dzienny stan golda + cele) ===== */
+VS.bank={per:'90',hov:null};
+function bankL(){return (S.settings.bank||[]).slice().sort((a,b)=>a.d<b.d?-1:1)}
+function bankGoals(){return S.settings.goals||[]}
+function dAdd(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dDiff(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
+function bankAt(L,ds){let v=null;for(const e of L){if(e.d<=ds)v=e;else break}return v}
+function bankRate(L){if(L.length<2)return null;const last=L[L.length-1];const ref=bankAt(L,dAdd(last.d,-30))||L[0];const days=dDiff(ref.d,last.d);return days>0?(last.gp-ref.gp)/days:null}
+function plDate(ds){const [y,m,d]=ds.split('-');return d+'.'+m+'.'+y}
+function niceStep(R){const p=Math.pow(10,Math.floor(Math.log10((R||1)/5)));for(const k of[1,2,2.5,5,10])if(R/(k*p)<=6)return k*p;return 10*p}
+function bankChart(L,goals){
+ if(L.length<2)return '<p class="muted small">Wykres pojawi się po dwóch wpisach z różnych dni.</p>';
+ const mob=window.innerWidth<=760,W=mob?400:820,H=mob?260:300,pl=mob?62:78,pr=16,pt=16,pb=30,iw=W-pl-pr,ih=H-pt-pb;
+ const d0=L[0].d,span=Math.max(1,dDiff(d0,L[L.length-1].d));
+ const act=goals.filter(g=>g.gp>0);let lo=Math.min(...L.map(e=>e.gp)),hi=Math.max(...L.map(e=>e.gp));
+ const near=act.filter(g=>g.gp<=hi*1.6);for(const g of near)hi=Math.max(hi,g.gp);
+ lo=Math.max(0,lo-(hi-lo)*.08);if(hi===lo)hi=lo+1;const st=niceStep(hi-lo);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+ const X=ds=>pl+dDiff(d0,ds)/span*iw,Y=v=>pt+ih-(v-lo)/(hi-lo)*ih;
+ let g='';for(let v=lo;v<=hi+1e-6;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)" stroke-width="1"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="var(--mut)" font-size="11">${fmtGp(v)}</text>`;
+ const nT=Math.min(mob?4:6,L.length);let tx='';for(let i=0;i<nT;i++){const ds=dAdd(d0,Math.round(span*i/(nT-1||1)));tx+=`<text x="${X(ds)}" y="${H-8}" text-anchor="${i===0?'start':i===nT-1?'end':'middle'}" fill="var(--mut)" font-size="11">${plDate(ds).slice(0,5)}</text>`}
+ const gl=near.map(x=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(x.gp)}" y2="${Y(x.gp)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-pr-4}" y="${Y(x.gp)-6}" text-anchor="end" fill="var(--ink)" font-size="11">Cel: ${esc(x.name)} · ${fmtGp(x.gp)}</text>`).join('');
+ const pts=L.map(e=>`${X(e.d).toFixed(1)},${Y(e.gp).toFixed(1)}`).join(' ');
+ const area=`${X(L[0].d).toFixed(1)},${pt+ih} ${pts} ${X(L[L.length-1].d).toFixed(1)},${pt+ih}`;
+ const dots=L.length<=60?L.map(e=>`<circle cx="${X(e.d)}" cy="${Y(e.gp)}" r="3" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/>`).join(''):'';
+ const last=L[L.length-1];
+ return `<div class="bankch" data-pts='${esc(JSON.stringify(L.map(e=>[X(e.d),Y(e.gp),e.d,e.gp])))}' data-pl="${pl}" data-pr="${W-pr}" data-pt="${pt}" data-pb="${pt+ih}" data-w="${W}"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Stan konta w czasie">${g}${tx}<polygon points="${area}" fill="var(--gold)" opacity=".08"/>${gl}<polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle cx="${X(last.d)}" cy="${Y(last.gp)}" r="4.5" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/><g class="bx" style="display:none"><line class="bxl" y1="${pt}" y2="${pt+ih}" stroke="var(--mut)" stroke-width="1"/><circle class="bxc" r="5" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/></g></svg><div class="btip" style="display:none"></div></div>`}
+function vBank(){const vs=VS.bank,all=bankL(),goals=bankGoals();const last=all[all.length-1],prev=all[all.length-2];
+ let L=all;if(vs.per!=='all'&&last){const from=dAdd(today(),-(+vs.per));L=all.filter(e=>e.d>=from);const before=bankAt(all,from);if(before&&before!==L[0])L=[before,...L]}
+ const rate=bankRate(all);const ch=(n)=>{if(!last)return null;const r=bankAt(all,dAdd(last.d,-n));return r&&r!==last?last.gp-r.gp:null};
+ const sg=v=>v==null?'—':`<span style="color:${v>=0?'var(--em)':'var(--red)'}">${v>=0?'+':'−'}${fmtGp(Math.abs(v))}</span>`;
+ const per=[['30','30 dni'],['90','90 dni'],['365','Rok'],['all','Cały czas']];
+ const cur=last?last.gp:0;
+ const goalRows=goals.map(g=>{const pc=g.gp>0?Math.min(100,cur/g.gp*100):0,rest=Math.max(0,g.gp-cur);let eta='';
+  if(rest<=0)eta='<b style="color:var(--em)">Osiągnięty</b>';else if(rate&&rate>0){const d=Math.ceil(rest/rate);eta=`przy obecnym tempie ok. <b>${d}</b> dni (${plDate(dAdd(today(),d))})`}else eta='tempo z ostatnich 30 dni nie jest dodatnie, brak prognozy';
+  return `<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:16px">${esc(g.name)}</b><span class="num"><b>${fmtGp(cur)}</b> / ${fmtGp(g.gp)} · <b>${fmt1(pc)}%</b></span></div><div style="margin:8px 0">${pbar(pc,pc>=100)}</div><div class="small muted" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${rest>0?'brakuje '+fmtGp(rest)+' · ':''}${eta}</span><span><button class="btn sm" data-act="bgoal-edit" data-t="${g.t}">Edytuj</button> <button class="btn sm" data-act="bgoal-del" data-t="${g.t}">Usuń</button></span></div></div>`}).join('');
+ const eg=vs.gedit?goals.find(g=>g.t===vs.gedit):null;
+ const lim=window.innerWidth<=760?10:20,hist=all.slice().reverse().slice(0,vs.all?9999:lim);
+ return `<h1>Stan konta</h1><p class="sub">Codziennie wpisz, ile masz golda (bank + plecak, jak liczysz). Można skrótami: <code>250kk</code>, <code>1.2kkk</code>. Jeden wpis na dzień: drugi zapis z tą samą datą nadpisuje pierwszy. Cele mierzą postęp względem ostatniego wpisu, a prognoza liczy średni przyrost z ostatnich 30 dni.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px">
+ <div class="card"><h3>Dzisiejszy stan</h3><form id="bankForm" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end"><label class="fld">Data<input type="date" name="d" value="${today()}" required></label><label class="fld">Stan golda<input type="text" name="gp" inputmode="decimal" required placeholder="np. 245.5kk" autocomplete="off"></label><button class="btn pri" type="submit">Zapisz stan</button></form></div>
+ <div class="card"><h3>${eg?'Edytuj cel':'Nowy cel'}</h3><form id="bgoalForm" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end"><label class="fld">Na co<input type="text" name="name" required value="${esc(eg?eg.name:'')}" placeholder="np. nowy set, dom"></label><label class="fld">Kwota<input type="text" name="gp" inputmode="decimal" required value="${eg?esc(fmtGp(eg.gp).replace(/\s/g,'').replace(',','.')):''}" placeholder="np. 1kkk"></label><span style="display:flex;gap:6px"><button class="btn pri" type="submit">${eg?'Zapisz':'Dodaj cel'}</button>${eg?'<button class="btn" type="button" data-act="bgoal-cancel">Anuluj</button>':''}</span></form></div></div>
+ ${goals.length?`<h2 style="margin-top:18px">Cele</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px">${goalRows}</div>`:''}
+ <div class="grid g4" style="margin-top:14px">
+  <div class="card kpi" style="cursor:default"><div class="l">Aktualny stan</div><div class="v">${last?fmtGp(last.gp):'—'}</div><div class="s">${last?'wpis z '+plDate(last.d):'brak wpisów'}</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Od poprzedniego wpisu</div><div class="v" style="font-size:22px">${prev?sg(last.gp-prev.gp):'—'}</div><div class="s">${prev?'poprzedni: '+plDate(prev.d):''}</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Ostatnie 7 / 30 dni</div><div class="v" style="font-size:18px">${sg(ch(7))} / ${sg(ch(30))}</div><div class="s">względem stanu sprzed 7 i 30 dni</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Średnio dziennie</div><div class="v" style="font-size:22px">${rate==null?'—':sg(rate)}</div><div class="s">z ostatnich 30 dni</div></div></div>
+ <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Stan konta w czasie</h3><div class="tabs" style="margin:0">${per.map(p=>`<button class="${vs.per===p[0]?'on':''}" data-act="bank-per" data-v="${p[0]}">${p[1]}</button>`).join('')}</div></div>${bankChart(L,goals)}</div>
+ <div class="card" style="margin-top:12px"><h3>Historia</h3>${all.length?`<table><thead><tr><th class="ns">Data</th><th class="ns num">Stan</th><th class="ns num">Zmiana</th></tr></thead><tbody>${hist.map(e=>{const i=all.indexOf(e),p=all[i-1];return `<tr><td data-l="Data">${plDate(e.d)}</td><td class="num" data-l="Stan"><b>${fmtGp(e.gp)}</b></td><td class="num" data-l="Zmiana">${p?sg(e.gp-p.gp):'—'} <button class="btn sm" style="margin-left:8px" title="Usuń wpis" data-act="bank-del" data-d="${e.d}">✕</button></td></tr>`}).join('')}</tbody></table>${all.length>lim&&!vs.all?`<button class="btn sm" style="margin-top:8px" data-act="bank-all">Pokaż wszystkie (${all.length})</button>`:''}`:'<p class="muted small">Brak wpisów. Zacznij od dzisiejszego stanu.</p>'}</div>`}
+function bankHover(e){const box=e.target.closest&&e.target.closest('.bankch');if(!box)return;const svg=box.querySelector('svg'),r=svg.getBoundingClientRect(),W=+box.dataset.w,k=W/r.width,x=(e.clientX-r.left)*k;
+ const P=JSON.parse(box.dataset.pts);let b=P[0];for(const p of P)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;
+ const gx=box.querySelector('.bx'),tip=box.querySelector('.btip');gx.style.display='';gx.querySelector('.bxl').setAttribute('x1',b[0]);gx.querySelector('.bxl').setAttribute('x2',b[0]);const c=gx.querySelector('.bxc');c.setAttribute('cx',b[0]);c.setAttribute('cy',b[1]);
+ const i=P.indexOf(b),d=i>0?b[3]-P[i-1][3]:null;tip.innerHTML=`<b>${fmtGp(b[3])}</b><br><span class="muted">${plDate(b[2])}${d!=null?' · '+(d>=0?'+':'−')+fmtGp(Math.abs(d)):''}</span>`;tip.style.display='';
+ const px=b[0]/k,py=b[1]/k;tip.style.left=Math.min(Math.max(px-70,0),r.width-150)+'px';tip.style.top=Math.max(py-58,0)+'px'}
+document.addEventListener('pointermove',bankHover);
+document.addEventListener('pointerleave',e=>{},true);
+document.addEventListener('pointerout',e=>{const box=e.target.closest&&e.target.closest('.bankch');if(box&&!box.contains(e.relatedTarget)){box.querySelector('.bx').style.display='none';box.querySelector('.btip').style.display='none'}});
+
 /* ===== Synchronizacja między urządzeniami przez prywatny GitHub Gist ===== */
 const GIST_KEY='tch.gist',GIST_FILE='tch-sync.json';
 const Gist={cfg:null,busy:false,again:false,timer:null,state:'off',msg:'',last:0,
@@ -1209,7 +1268,7 @@ function importAllApply(){const o=PENDING_ALL;if(!o)return;PENDING_ALL=null;cons
 document.addEventListener('click',e=>{const el=e.target.closest('[data-xact]');if(!el)return;e.preventDefault();const a=el.dataset.xact;if(a==='exp-all')exportAll();else if(a==='imp-all-yes')importAllApply()});
 
 /* ===== Render & events ===== */
-const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,split:vSplit};
+const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,bank:vBank,split:vSplit};
 let lastRoute=null;
 function render(){const r=route();renderNav();const m=$('#main');const keepFocus=document.activeElement&&m.contains(document.activeElement)?{sel:focusSel(document.activeElement),pos:document.activeElement.selectionStart}:null;
  try{m.innerHTML=VIEWS[r]()}catch(e){console.error(e);m.innerHTML=`<h1>Błąd widoku</h1><p class="red">${esc(e.message)}</p><p class="small muted">Twoje dane są bezpieczne. Spróbuj odświeżyć albo wyeksportuj kopię w Backup & Import.</p>`}
@@ -1262,6 +1321,10 @@ function onFormSubmit(e){if(e.target.id==='logForm'){e.preventDefault();const f=
   const rec={item,value:val,qty:Math.max(1,+f.get('qty')||1),date:f.get('date')||today(),people,holder,boss:f.get('boss')||'',note:f.get('note')||''};VS.split.lastPeople=people;
   if(VS.split.edit){const t=VS.split.edit;mutate('edycja '+item,()=>{const x=S.split.find(z=>z.t===t);if(x)Object.assign(x,rec)},{recent:'Edytowano: '+item});VS.split.edit=null;render();toast('Zapisano zmiany');return}
   mutate('przedmiot '+item,()=>{S.split.push({t:Date.now(),...rec,status:'czeka'})},{recent:`Podział: ${item} (${fmtGp(val*rec.qty)}) na ${people.length} os.`});toast('Dodano: '+item+' – '+fmtGp(val*rec.qty/people.length)+' na osobę',true);return}
+ if(e.target.id==='bankForm'){e.preventDefault();const f=new FormData(e.target);const d=f.get('d')||today(),gp=parseGp(f.get('gp'));if(isNaN(gp)||gp<0){toast('Nie rozumiem kwoty. Wpisz np. 245.5kk albo 1200000.');return}
+  mutate('stan konta',()=>{const B=S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d);B.push({d,gp})},{recent:'Stan konta '+d+': '+fmtGp(gp)});toast('Zapisano stan: '+fmtGp(gp),true);return}
+ if(e.target.id==='bgoalForm'){e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')||'').trim(),gp=parseGp(f.get('gp'));if(!name||isNaN(gp)||gp<=0){toast('Podaj nazwę celu i kwotę, np. 1kkk.');return}
+  const t=VS.bank.gedit;mutate('cel',()=>{const G2=S.settings.goals=S.settings.goals||[];const g=t&&G2.find(x=>x.t===t);if(g)Object.assign(g,{name,gp});else G2.push({t:Date.now(),name,gp})},{recent:'Cel: '+name+' ('+fmtGp(gp)+')'});VS.bank.gedit=null;toast(t?'Zapisano cel':'Dodano cel: '+name,true);return}
  if(e.target.id==='goldForm'){e.preventDefault();const f=new FormData(e.target);const item=String(f.get('item')||'').trim(),boss=f.get('boss'),val=parseGp(f.get('value'));
   if(!item||!G.byId[boss]){toast('Podaj przedmiot i wybierz bossa');return}if(isNaN(val)){toast('Nie rozumiem wartości – wpisz np. 250000, 250k albo 1.5kk');return}
   const b=G.byId[boss];const qty=Math.max(1,+f.get('qty')||1);const date=f.get('date')||today();VS.gold.lastBoss=boss;
@@ -1270,8 +1333,8 @@ function onFormSubmit(e){if(e.target.id==='logForm'){e.preventDefault();const f=
  if(e.target.id==='bossForm'){e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')||'').trim();if(!name)return;const cb={id:'b-'+slug(name)+'-custom',name,cat:f.get('cat'),cd:f.get('cd')===''?null:+f.get('cd'),hp:f.get('hp')?+f.get('hp'):null,loc:f.get('loc')||'',custom:1};
   if(G.byId[cb.id]){toast('Już istnieje');return}mutate('dodanie bossa',()=>{S.customBoss=S.customBoss||[];S.customBoss.push(cb);addCustomBoss(cb)},{recent:'Dodano bossa: '+name});closeModal()}}
 document.addEventListener('submit',e=>{e.preventDefault();onFormSubmit(e)});
-function trySubmit(form){if(!form||!/^(logForm|goldForm|splitForm|partyForm|bossForm)$/.test(form.id))return false;if(form.reportValidity&&!form.reportValidity())return true;onFormSubmit({target:form,preventDefault(){}});return true}
-document.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form&&/^(logForm|goldForm|splitForm|partyForm|bossForm)$/.test(b.form.id)){e.preventDefault();e.stopPropagation();trySubmit(b.form)}},true);
+function trySubmit(form){if(!form||!/^(logForm|goldForm|bankForm|bgoalForm|splitForm|partyForm|bossForm)$/.test(form.id))return false;if(form.reportValidity&&!form.reportValidity())return true;onFormSubmit({target:form,preventDefault(){}});return true}
+document.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form&&/^(logForm|goldForm|bankForm|bgoalForm|splitForm|partyForm|bossForm)$/.test(b.form.id)){e.preventDefault();e.stopPropagation();trySubmit(b.form)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.form&&!/checkbox|radio/.test(e.target.type)){if(trySubmit(e.target.form))e.preventDefault()}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
  if(el.tagName==='INPUT'&&el.type!=='button')return;
@@ -1315,6 +1378,12 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'exp-scsv':saveFile('podzial-lootu-'+today()+'.csv',expSCSV());break;
   case 'gold-del':{const t=+el.dataset.t;const e=S.gold.find(x=>x.t===t);mutate('usunięcie dropu',()=>{S.gold=S.gold.filter(x=>x.t!==t)},{recent:'Usunięto drop: '+(e?e.item:'')});toast('Usunięto drop',true);break}
   case 'gold-edit':VS.gold.edit=+el.dataset.t;render();window.scrollTo(0,0);break;
+  case 'bank-per':VS.bank.per=el.dataset.v;render();break;
+  case 'bank-all':VS.bank.all=1;render();break;
+  case 'bank-del':{const d=el.dataset.d;mutate('usunięcie stanu',()=>{S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d)},{recent:'Usunięto stan konta z '+d});toast('Usunięto wpis',true);break}
+  case 'bgoal-edit':VS.bank.gedit=+el.dataset.t;render();window.scrollTo(0,0);break;
+  case 'bgoal-cancel':VS.bank.gedit=null;render();break;
+  case 'bgoal-del':{const t=+el.dataset.t;mutate('usunięcie celu',()=>{S.settings.goals=(S.settings.goals||[]).filter(x=>x.t!==t)},{recent:'Usunięto cel'});toast('Usunięto cel',true);break}
   case 'gold-cancel':VS.gold.edit=null;render();break;
   case 'gold-per':VS.gold.per=el.dataset.v;render();break;
   case 'gold-metric':VS.gold.metric=el.dataset.v;render();break;
