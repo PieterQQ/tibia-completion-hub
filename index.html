@@ -137,7 +137,7 @@ const RAW_BOUNTY="Chasm Spawn|1530|Warzone 4\nDiremaw|1523|Warzone 6\nFlimsy Los
 const EMBED_PROFILES={};
 const EMBED_IMPORTS=[];
 /* ===== Tibia Completion Hub — core: game DB, store, estimates ===== */
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.0';
 const DB_VERSION='2026-12-16 (TibiaWiki, aktualizacja 15.40 / Winter Update 2026)';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -251,7 +251,11 @@ const Persist={db:null,status:'local',last:{},timer:null,busy:false,lsOk:true,
    if(sh){if(o){o.split=sh.split||[];o.party=sh.party||[]}else return null}else if(o&&PROF.id!=='skyenel'){/* brak wspólnych – zostaw */}
    return o}catch(e){this.lsOk=false;return null}},
  lsShared(){try{const sh=JSON.parse(localStorage.getItem(SH_KEY)||'null');if(sh)return sh;const t=localStorage.getItem(PROFILES[0].ls);if(t){const o=JSON.parse(t);return {split:o.split||[],party:o.party||[]}}}catch(e){}return {split:[],party:[]}},
- lsSave(){try{localStorage.setItem(PROF.ls,JSON.stringify(S));localStorage.setItem(SH_KEY,JSON.stringify({split:S.split||[],party:S.party||[]}));this.lsOk=true}catch(e){this.lsOk=false}},
+ lsSave(){try{localStorage.setItem(PROF.ls,JSON.stringify(S));let prev=null;try{prev=JSON.parse(localStorage.getItem(SH_KEY)||'null')}catch(e){}
+   const sp=S.split||[],pa=S.party||[];let upd;
+   if(prev){const same=JSON.stringify(prev.split||[])===JSON.stringify(sp)&&JSON.stringify(prev.party||[])===JSON.stringify(pa);upd=same?(prev.upd||0):Date.now()}else upd=(sp.length||pa.length)?Date.now():0;
+   localStorage.setItem(SH_KEY,JSON.stringify({split:sp,party:pa,upd}));this.lsOk=true}catch(e){this.lsOk=false}},
+ setShared(sh){try{localStorage.setItem(SH_KEY,JSON.stringify({split:sh.split||[],party:sh.party||[],upd:sh.upd||0}))}catch(e){}},
  buckets(){const pre='st/'+PROF.pre;
   const out={};out[pre+'settings']={settings:S.settings,meta:S.meta,recent:S.recent,applied:S.applied,customBoss:S.customBoss||[],party:S.party||[]};
   out['st/shared']={party:S.party||[],upd:Date.now()};
@@ -267,7 +271,7 @@ const Persist={db:null,status:'local',last:{},timer:null,busy:false,lsOk:true,
   for(const [y,arr] of Object.entries(sb))out['st/split-'+y]={d:arr};
   for(const k of Object.keys(this.last)){if(out[k])continue;if(/^st\/split-/.test(k)||k.startsWith(pre+'gold-')&&/^gold-/.test(k.slice(pre.length)))out[k]={d:[]}}
   return out},
- dirty(){this.lsSave();setSave();clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),1500)},
+ dirty(){this.lsSave();setSave();clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),1500);if(typeof Gist!=='undefined')Gist.schedule()},
  async flush(){if(!this.db||this.busy)return;this.busy=true;
   try{const b=this.buckets();for(const [k,v] of Object.entries(b)){const js=JSON.stringify(v);if(k==='st/shared'){const cmp=JSON.stringify(v.party);if(this.last[k]===cmp)continue;await this.db.doc(k).set(JSON.parse(js));this.last[k]=cmp;continue}
     if(this.last[k]===js)continue;await this.db.doc(k).set(JSON.parse(js));this.last[k]=js}
@@ -302,7 +306,8 @@ const Persist={db:null,status:'local',last:{},timer:null,busy:false,lsOk:true,
 function seedState(){const sd=(typeof EMBED_PROFILES!=='undefined'&&EMBED_PROFILES[PROF.id])||null;const o=freshState();
  if(sd){o.settings={...profDefaults(),...sd.settings,...PROF.def.level?{level:PROF.def.level}:{}};o.prog=JSON.parse(JSON.stringify(sd.prog||{}));o.boss=JSON.parse(JSON.stringify(sd.boss||{}));o.recent=sd.recent||[];o.applied=sd.applied||{};o.meta={created:Date.now(),updated:1}}
  const sh=Persist.lsShared();o.split=sh.split;o.party=sh.party;return o}
-function loadState(){S=Persist.lsLoad()||seedState();S.settings={...profDefaults(),...(S.settings||{})};S.prog=S.prog||{};S.boss=S.boss||{};S.log=S.log||[];S.recent=S.recent||[];S.applied=S.applied||{};S.gold=S.gold||[];S.split=S.split||[];S.party=S.party||[];S.meta=S.meta||{created:Date.now(),updated:0};
+function loadState(){S=Persist.lsLoad()||seedState();normS()}
+function normS(){S.settings={...profDefaults(),...(S.settings||{})};S.prog=S.prog||{};S.boss=S.boss||{};S.log=S.log||[];S.recent=S.recent||[];S.applied=S.applied||{};S.gold=S.gold||[];S.split=S.split||[];S.party=S.party||[];S.meta=S.meta||{created:Date.now(),updated:0};
  for(const cb of (S.customBoss||[]))if(!G.byId[cb.id])addCustomBoss(cb)}
 async function switchProfile(id){if(id===PROF.id)return;Persist.lsSave();clearTimeout(Persist.timer);try{await Persist.flush()}catch(e){}
  const sh={split:S.split,party:S.party};PROF=PROFILES.find(p=>p.id===id)||PROFILES[0];try{localStorage.setItem('tch.profile',PROF.id)}catch(e){}
@@ -311,7 +316,9 @@ async function switchProfile(id){if(id===PROF.id)return;Persist.lsSave();clearTi
 function renderProf(){const el=document.getElementById('profTabs');if(!el)return;el.innerHTML=PROFILES.map(p=>`<button class="${p.id===PROF.id?'on':''}" data-prof="${p.id}">${esc(p.name)}</button>`).join('')}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function setSave(){const d=document.getElementById('saveDot'),t=document.getElementById('saveTxt'),s=document.getElementById('saveSub');if(!d)return;
- const st=Persist.status;d.className='dot '+(st==='cloud'?'ok':st==='local'?'warn':'bad');
+ const st=Persist.status;const gs=typeof Gist!=='undefined'&&Gist.on();
+ if(gs&&st!=='cloud'){d.className='dot '+(Gist.state==='err'?'bad':'ok');t.textContent=Gist.state==='err'?'Błąd synchronizacji (Gist)':Gist.state==='busy'?'Synchronizuję…':'Synchronizacja: GitHub Gist';
+  s.textContent=(S&&S.meta.updated?'Ostatnia zmiana: '+new Date(S.meta.updated).toLocaleString('pl-PL'):'')+(Gist.last?' · zsynchr. '+new Date(Gist.last).toLocaleTimeString('pl-PL'):'')+(Gist.state==='err'&&Gist.msg?' · '+Gist.msg:'');return}
  t.textContent=st==='cloud'?'Zapis w chmurze Claude':st==='local'?'Zapis tylko w tej przeglądarce':st==='cloud-err'?'Błąd zapisu w chmurze':'Brak trwałego zapisu';
  s.textContent=(S&&S.meta.updated?'Ostatnia zmiana: '+new Date(S.meta.updated).toLocaleString('pl-PL'):'')+(Persist.err?' · '+Persist.err:'')+(st!=='cloud'?' · Rób kopię JSON!':'')}
 
@@ -822,7 +829,8 @@ function vSettings(){const s=S.settings;const f=(k,l,type='text',extra='')=>`<la
 /* ===== Backup & Import ===== */
 function vBackup(){const inbox=INBOX.filter(x=>!S.applied[x.id]);
  return `<h1>Backup & Import</h1><p class="sub">Baza gry (stworzenia, bossy, zasady) jest wbudowana w aplikację i oddzielona od Twoich postępów. Postępy są zapisywane po stabilnych identyfikatorach (np. <code>c-dragon-lord</code>, <code>b-ferumbras</code>), więc nowa wersja bazy po aktualizacji Tibii nie kasuje danych.</p>
- <div class="note ${Persist.status==='cloud'?'em':''}"><b>Jak działa zapis:</b> ${Persist.status==='cloud'?'postępy zapisują się automatycznie w bazie tego artefaktu w Claude (prywatnej, widocznej tylko dla właściciela) oraz w pamięci tej przeglądarki.':'postępy zapisują się tylko w pamięci tej przeglądarki'+(Persist.lsOk?'':' (a tu nawet ona jest niedostępna!)')+'. Wyczyszczenie danych przeglądarki je usunie.'} Niezależnie od tego regularnie eksportuj kopię JSON – to jedyna kopia, którą masz pod pełną kontrolą. Synchronizacji z grą nie ma (Tibia nie udostępnia API Bestiary).</div>
+ <div class="note ${Persist.status==='cloud'?'em':''}"><b>Jak działa zapis:</b> ${Persist.status==='cloud'?'postępy zapisują się automatycznie w bazie tego artefaktu w Claude (prywatnej, widocznej tylko dla właściciela) oraz w pamięci tej przeglądarki.':(Gist.on()?'postępy zapisują się w pamięci tej przeglądarki i synchronizują przez Twój prywatny Gist na GitHubie':'postępy zapisują się tylko w pamięci tej przeglądarki')+(Persist.lsOk?'':' (a tu nawet ona jest niedostępna!)')+'. Wyczyszczenie danych przeglądarki je usunie.'} Niezależnie od tego regularnie eksportuj kopię JSON – to jedyna kopia, którą masz pod pełną kontrolą. Synchronizacji z grą nie ma (Tibia nie udostępnia API Bestiary).</div>
+ ${Gist.card()}
  ${inbox.length?`<div class="card" style="border-color:var(--em);margin-bottom:12px"><h3>Importy od Claude (${inbox.length})</h3>${inbox.map(x=>`<div class="row"><div><b>${esc(x.title)}</b><div class="why">${x.items.length} pozycji · ${esc(x.note||'')}</div></div><button class="btn em" data-act="inbox-preview" data-id="${esc(x.id)}">Podgląd i zatwierdzenie</button></div>`).join('')}</div>`:''}
  <div class="grid g2"><div class="card"><h3>Kopia zapasowa</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="exp-json">Eksport pełnej kopii (JSON)</button><button class="btn" data-act="exp-csv">Eksport postępów Bestiary (CSV)</button><button class="btn" data-act="exp-bcsv">Eksport Bosstiary (CSV)</button></div>
  <p class="small muted" style="margin-top:8px">Import (JSON lub CSV) pokaże podgląd zmian przed zapisem.</p><input type="file" accept=".json,.csv,.txt" data-act="imp-file"></div>
@@ -1027,6 +1035,74 @@ function sampleClear(){S.split=S.split.filter(e=>!e.sample);S.gold=S.gold.filter
 const hasSample=()=>S.split.some(e=>e.sample)||S.gold.some(e=>e.sample);
 const sampleBtn=()=>hasSample()?'<div class="note" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>Widzisz <b>dane przykładowe</b> (osoby „Przykład…”, notatka „dane przykładowe”).</span><button class="btn sm dng" data-act="sample-clear">Usuń dane przykładowe</button></div>':'<p class="small muted"><button class="btn sm" data-act="sample-load">Wczytaj dane przykładowe</button> – kilka przedmiotów i dropów, żeby zobaczyć jak to działa; usuniesz je jednym kliknięciem.</p>';
 
+/* ===== Synchronizacja między urządzeniami przez prywatny GitHub Gist ===== */
+const GIST_KEY='tch.gist',GIST_FILE='tch-sync.json';
+const Gist={cfg:null,busy:false,again:false,timer:null,state:'off',msg:'',last:0,
+ avail(){return !(window.claude&&typeof window.claude.use==='function')},
+ load(){try{this.cfg=JSON.parse(localStorage.getItem(GIST_KEY)||'null')}catch(e){this.cfg=null}if(this.cfg&&this.cfg.last)this.last=this.cfg.last;return this.cfg},
+ save(){try{this.cfg?localStorage.setItem(GIST_KEY,JSON.stringify(this.cfg)):localStorage.removeItem(GIST_KEY)}catch(e){}},
+ on(){return !!(this.avail()&&this.cfg&&this.cfg.token)},
+ async api(path,opt={}){
+  const h={'Accept':'application/vnd.github+json','Authorization':'Bearer '+this.cfg.token,'X-GitHub-Api-Version':'2022-11-28'};if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch('https://api.github.com'+path,{...opt,headers:h,cache:'no-store'});
+  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const err=new Error(r.status===401?'token nieprawidłowy lub wygasł':r.status===404?'nie znaleziono Gista (albo token nie ma uprawnienia „gist”)':'GitHub '+r.status+(m?': '+m:''));err.status=r.status;throw err}
+  return r.status===204?null:r.json()},
+ async findOrCreate(){
+  if(this.cfg.id)return;
+  for(let page=1;page<=5;page++){const L=await this.api('/gists?per_page=100&page='+page);const g=L.find(x=>x.files&&x.files[GIST_FILE]);if(g){this.cfg.id=g.id;this.save();return}if(L.length<100)break}
+  const g=await this.api('/gists',{method:'POST',body:JSON.stringify({description:'Tibia Completion Hub – synchronizacja postępów (nie usuwaj)',public:false,files:{[GIST_FILE]:{content:'{}'}}})});
+  this.cfg.id=g.id;this.save()},
+ async readRemote(){
+  const g=await this.api('/gists/'+this.cfg.id);const f=g.files&&g.files[GIST_FILE];if(!f)return {};
+  let txt=f.content;if(f.truncated){const r=await fetch(f.raw_url,{cache:'no-store'});txt=await r.text()}
+  try{return JSON.parse(txt||'{}')}catch(e){return {}}},
+ localProfile(p){if(p.id===PROF.id)return S;try{const t=localStorage.getItem(p.ls);return t?JSON.parse(t):null}catch(e){return null}},
+ strip(o){const c=JSON.parse(JSON.stringify(o));delete c.split;delete c.party;return c},
+ upd(o){return (o&&o.meta&&o.meta.updated)||0},
+ async sync(manual){
+  if(!this.on())return;if(this.busy){this.again=true;return}
+  this.busy=true;this.state='busy';this.paint();
+  try{
+   await this.findOrCreate();Persist.lsSave();
+   const R=await this.readRemote(),rp=R.profiles||{};
+   const out={v:1,app:APP_VERSION,updated:Date.now(),profiles:{},shared:null};let gotNew=[],push=false;
+   for(const p of PROFILES){const L=this.localProfile(p),Rm=rp[p.id],lu=this.upd(L),ru=this.upd(Rm);
+    if(Rm&&ru>lu){out.profiles[p.id]=Rm;gotNew.push(p.name);
+     if(p.id===PROF.id){const sp=S.split,pa=S.party;S=JSON.parse(JSON.stringify(Rm));S.split=sp;S.party=pa;normS();HIST.length=0;updUndo()}
+     else{try{const o=JSON.parse(JSON.stringify(Rm));localStorage.setItem(p.ls,JSON.stringify(o))}catch(e){}}}
+    else if(L){out.profiles[p.id]=this.strip(L);if(lu>ru)push=true}
+    else if(Rm)out.profiles[p.id]=Rm}
+   const ls=Persist.lsShared(),rs=R.shared,lsu=ls.upd||0,rsu=(rs&&rs.upd)||0;
+   if(rs&&rsu>lsu){out.shared=rs;Persist.setShared(rs);S.split=JSON.parse(JSON.stringify(rs.split||[]));S.party=JSON.parse(JSON.stringify(rs.party||[]));gotNew.push('Podział lootu')}
+   else{out.shared={split:ls.split||[],party:ls.party||[],upd:lsu};if(lsu>rsu)push=true}
+   if(gotNew.length){Persist.lsSave();invalidate();render()}
+   if(push)await this.api('/gists/'+this.cfg.id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(out)}}})});
+   this.last=Date.now();this.cfg.last=this.last;this.save();this.state='ok';this.msg='';
+   if(gotNew.length)toast('Pobrano nowsze dane z innego urządzenia: '+gotNew.join(', '));else if(manual)toast(push?'Wysłano postępy do Gista':'Wszystko aktualne',false);
+  }catch(e){this.state='err';this.msg=e.message||String(e);if(manual)toast('Synchronizacja nie powiodła się: '+this.msg)}
+  this.busy=false;this.paint();
+  if(this.again){this.again=false;this.schedule(1500)}},
+ schedule(ms){if(!this.on())return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.sync(),ms||3000)},
+ paint(){setSave();const el=document.getElementById('gistStat');if(el)el.innerHTML=this.statHtml()},
+ statHtml(){return this.state==='busy'?'Synchronizuję…':this.state==='err'?`<span class="red">Błąd: ${esc(this.msg)}</span>`:this.last?'Ostatnia synchronizacja: '+new Date(this.last).toLocaleString('pl-PL'):'Jeszcze nie synchronizowano'},
+ card(){if(!this.avail())return '';
+  if(!this.on())return `<div class="card" style="border-color:var(--gold);margin-bottom:12px"><h3>Synchronizacja między urządzeniami (GitHub Gist)</h3>
+   <p class="small">Postępy obu postaci i podział lootu zapisują się w <b>prywatnym Giście</b> na Twoim koncie GitHub, a każde urządzenie pobiera z niego najnowszą wersję przy otwarciu strony i po powrocie do karty.</p>
+   <ol class="small" style="padding-left:18px;margin:8px 0"><li>Utwórz token: <a href="https://github.com/settings/tokens/new?scopes=gist&description=Tibia%20Completion%20Hub" target="_blank" rel="noopener">github.com/settings/tokens/new</a> – zaznaczone tylko <b>gist</b>, wybierz czas ważności (np. „No expiration” albo rok) i kliknij <b>Generate token</b>.</li><li>Skopiuj token (zaczyna się od <code>ghp_</code>) i wklej poniżej. Zrób to na każdym urządzeniu – możesz użyć tego samego tokenu.</li></ol>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="gistTok" placeholder="ghp_…" autocomplete="off" style="flex:1;min-width:220px"><button class="btn pri" data-gact="connect">Połącz</button></div>
+   <p class="small muted" style="margin-top:8px">Token zostaje tylko w pamięci tej przeglądarki i nie trafia do eksportu JSON. Ma dostęp wyłącznie do Twoich Gistów. Nie wklejaj go nigdzie indziej. Przy jednoczesnej edycji na dwóch urządzeniach wygrywa nowszy zapis (osobno dla każdej postaci i dla podziału lootu).</p></div>`;
+  return `<div class="card" style="border-color:var(--em);margin-bottom:12px"><h3>Synchronizacja między urządzeniami – włączona</h3>
+   <p class="small" id="gistStat">${this.statHtml()}</p>
+   <p class="small muted">Gist: ${this.cfg.id?`<a href="https://gist.github.com/${esc(this.cfg.id)}" target="_blank" rel="noopener">${esc(this.cfg.id)}</a>`:'zostanie utworzony przy pierwszej synchronizacji'} · zmiany wysyłają się automatycznie po kilku sekundach.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-gact="sync">Synchronizuj teraz</button><button class="btn" data-gact="disconnect">Odłącz to urządzenie</button></div></div>`}};
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-gact]');if(!el)return;e.preventDefault();const a=el.dataset.gact;
+ if(a==='connect'){const v=(document.getElementById('gistTok')||{}).value||'';const tok=v.trim();if(!tok){toast('Wklej token');return}
+  Gist.cfg={token:tok};Gist.save();render();await Gist.sync(true);if(Gist.state==='err'&&/401|token/.test(Gist.msg)){Gist.cfg=null;Gist.save();render()}else render()}
+ else if(a==='sync')Gist.sync(true);
+ else if(a==='disconnect'){Gist.cfg=null;Gist.save();Gist.state='off';render();setSave();toast('Odłączono. Dane na tym urządzeniu zostały, Gist też.')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='gistTok'){e.preventDefault();document.querySelector('[data-gact=connect]').click()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Gist.schedule(300)});
+
 /* ===== Render & events ===== */
 const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,split:vSplit};
 let lastRoute=null;
@@ -1165,7 +1241,7 @@ function addCustomBoss(cb){const b={id:cb.id,rid:null,name:cb.name,cat:cb.cat,cd
   Persist.connect();
   window.claude.use('downloads').then(d=>{DOWN=d}).catch(()=>{});
   window.claude.use('sample').then(async s=>{if(!s)return;try{const l=await s.limits();if(l&&l.images){SAMPLE=s;if(route()==='backup')render()}}catch(e){}}).catch(()=>{});
- }else{Persist.status=Persist.lsOk?'local':'none';setSave();checkInbox()}
+ }else{Persist.status=Persist.lsOk?'local':'none';setSave();checkInbox();Gist.load();if(Gist.on())Gist.sync()}
  window.addEventListener('beforeunload',()=>{Persist.lsSave()});
 })();
 
