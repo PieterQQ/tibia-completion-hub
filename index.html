@@ -74,6 +74,7 @@ tr.done td{opacity:.62}
 .kills input{width:78px;text-align:right;min-height:30px;padding:3px 6px}
 .mini{height:5px;background:var(--p3);border-radius:9px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle}
 .mini i{display:block;height:100%;background:var(--em)}
+.clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px}.clst{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;color:inherit;cursor:pointer;font:inherit}.clst:hover{border-color:var(--gold)}.clst b{font-size:15px}.clst .cn{font-size:20px;font-weight:700}.clst.full{opacity:.7}.clshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.clshead b{font-size:17px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
 .ccard{background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:6px}
 .ccard .hd{display:flex;gap:10px;align-items:center}
@@ -591,7 +592,7 @@ function bossTodayList(n){const L=G.B.map(bossEst).filter(e=>e.rem>0&&e.avail===
  return `<div class="list">${L.map(e=>`<div class="row"><div style="flex:1"><b>${esc(e.b.name)}</b> <span class="tag">${BCAT[e.b.cat].n}</span><div class="why">${e.k} zab. · etap: ${e.stage?STAGES[e.stage-1]:'—'} · wizyta ${fmtRange(e.visitH)}</div></div><div style="display:flex;gap:6px;align-items:center"><span class="small gold">${fmt(e.bpH)} BP/h</span><button class="btn sm em" data-act="bkill" data-id="${e.b.id}">+1 kill</button></div></div>`).join('')}</div>`}
 
 /* ===== Bestiary ===== */
-const VS={bestiary:{q:'',cls:'',d:'',o:'',st:'todo',ew:'',sc:'',solo:'',reg:'',sort:'time',dir:1,page:0,view:(window.innerWidth<=760?'cards':'table'),per:60}};
+const VS={bestiary:{q:'',cls:'',d:'',o:'',st:'todo',ew:'',sc:'',solo:'',reg:'',sort:'time',dir:1,page:0,view:'classes',per:60}};
 function creatureRows(vs,extra){
  const q=vs.q.trim().toLowerCase();
  let L=G.C.filter(c=>{
@@ -610,15 +611,23 @@ function creatureRows(vs,extra){
   case 'cph':return -e.cpPerH;case 'risk':return e.risk;case 'hp':return c.hp;case 'reg':return regionOf(c.loc);default:return 0}};
  L.sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:a.name.localeCompare(b.name))*dir});
  return L}
-function vBestiary(){const vs=VS.bestiary;const L=creatureRows(vs);const pages=Math.max(1,Math.ceil(L.length/vs.per));vs.page=Math.min(vs.page,pages-1);
+function clsGrid(vs){const A=creatureRows({...vs,cls:'',st:'all',q:''});const by={};for(const c of A)(by[c.cls]=by[c.cls]||[]).push(c);
+ const ks=CLASSES.filter(k=>by[k]);if(!ks.length)return '<div class="card muted">Brak stworzeń dla wybranych filtrów.</div>';
+ return `<div class="clsgrid">${ks.map(k=>{const L=by[k],dn=L.filter(isDone).length,miss=L.filter(c=>!isDone(c)).reduce((a,c)=>a+cpOf(c),0),ewm=L.filter(c=>ewEligible(c)&&!pget(c.id).ew).length;
+  return `<button class="clst${dn===L.length?' full':''}" data-act="pick-cls" data-c="${esc(k)}"><b>${esc(k)}</b><span class="cn">${dn} / ${L.length}</span>${pbar(dn/L.length*100,dn===L.length)}<span class="small muted">${dn===L.length?'klasa ukończona':'brakuje '+(L.length-dn)+' · '+fmt(miss)+' CP'}${ewm?' · EW: '+ewm:''}</span></button>`}).join('')}</div>`}
+function vBestiary(){const vs=VS.bestiary;const cv=vs.view==='classes';
+ if(cv&&!vs.cls){const regs=[...new Set(G.C.map(c=>regionOf(c.loc)))].sort();const A=creatureRows({...vs,st:'all'}),dn=A.filter(isDone).length;
+  return `<div class="top"><div><h1>Bestiary</h1><p class="sub">Klasy jak w Cyclopedii. Kliknij klasę, żeby zobaczyć jej stwory. Ukończone: <b>${dn} / ${A.length}</b>. Filtry trudności, rzadkości, regionu itd. zawężają liczniki.</p></div>${viewBtns(vs)}</div>${filterBar(vs,regs)}${clsGrid(vs)}`}
+ const L=creatureRows(vs);const pages=Math.max(1,Math.ceil(L.length/vs.per));vs.page=Math.min(vs.page,pages-1);
  const slice=L.slice(vs.page*vs.per,(vs.page+1)*vs.per);const regs=[...new Set(G.C.map(c=>regionOf(c.loc)))].sort();
  return `<div class="top"><div><h1>Bestiary</h1><p class="sub">${G.C.length} stworzeń z TibiaWiki (stan 15.40, w tym I Smell a Rat i Onyx Massif). Kolumna „Czas” to szacowany czas aktywnej gry do ukończenia w trybie <b>${S.settings.mode}</b>. Kliknij nazwę, by zobaczyć wszystkie szczegóły, notatki i lokalizacje.</p></div>
- <div style="display:flex;gap:6px"><button class="btn ${vs.view==='table'?'pri':''}" data-act="view" data-v="table">Tabela</button><button class="btn ${vs.view==='cards'?'pri':''}" data-act="view" data-v="cards">Karty</button></div></div>
- ${filterBar(vs,regs)}
+ ${viewBtns(vs)}</div>
+ ${cv?`<div class="clshead"><button class="btn sm" data-act="pick-cls" data-c="">‹ Wszystkie klasy</button><b>${esc(vs.cls)}</b><span class="small muted">${G.C.filter(c=>c.cls===vs.cls&&isDone(c)).length} / ${G.C.filter(c=>c.cls===vs.cls).length} ukończone</span></div>`:''}${filterBar(vs,regs)}
  <div class="small muted" style="margin:4px 0 8px">Wyniki: <b>${L.length}</b> · CP do zdobycia w wynikach: <b>${fmt(L.filter(c=>!isDone(c)).reduce((a,c)=>a+cpOf(c),0))}</b> · <button class="btn sm" data-act="bulk-done-filtered">Oznacz widoczne na tej stronie jako ukończone</button></div>
- ${vs.view==='table'?bestTable(slice,vs):`<div class="cards">${slice.map(bestCard).join('')}</div>`}
+ ${(vs.view==='table'||(cv&&window.innerWidth>760))?bestTable(slice,vs):`<div class="cards">${slice.map(bestCard).join('')}</div>`}
  <div class="pager"><span class="small muted">Strona ${vs.page+1} / ${pages}</span><button class="btn sm" data-act="page" data-p="${vs.page-1}" ${vs.page<=0?'disabled':''}>‹</button><button class="btn sm" data-act="page" data-p="${vs.page+1}" ${vs.page>=pages-1?'disabled':''}>›</button>
  <select data-vs="per">${[30,60,120,250,900].map(n=>`<option ${vs.per==n?'selected':''}>${n}</option>`).join('')}</select></div>`}
+function viewBtns(vs){const b=(v,l)=>`<button class="btn ${vs.view===v?'pri':''}" data-act="view" data-v="${v}">${l}</button>`;return `<div style="display:flex;gap:6px">${b('classes','Klasy')}${b('table','Tabela')}${b('cards','Karty')}</div>`}
 function filterBar(vs,regs){const o=(v,l,cur)=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`;
  return `<div class="filters card" style="padding:10px">
  <input type="search" placeholder="Szukaj nazwy, lokacji, klasy…" value="${esc(vs.q)}" data-vs="q" style="min-width:220px;flex:1">
@@ -1273,7 +1282,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'bsort':{const vs=VS.bt,k=el.dataset.k;vs.dir=vs.sort===k?-vs.dir:1;vs.sort=k;render();break}
   case 'page':VS.bestiary.page=+el.dataset.p;render();window.scrollTo(0,0);break;
   case 'pg':VS[el.dataset.k].page=+el.dataset.p;render();break;
-  case 'view':VS.bestiary.view=el.dataset.v;render();break;
+  case 'view':VS.bestiary.view=el.dataset.v;if(el.dataset.v==='classes')VS.bestiary.cls='';VS.bestiary.page=0;render();break;
+  case 'pick-cls':VS.bestiary.cls=el.dataset.c;VS.bestiary.page=0;if(el.dataset.c&&VS.bestiary.sort==='time'){}render();window.scrollTo(0,0);break;
   case 'tab':VS[el.dataset.k].tab=el.dataset.v;VS[el.dataset.k].page=0;render();break;
   case 'reset-filters':Object.assign(VS.bestiary,{q:'',cls:'',d:'',o:'',st:'todo',ew:'',sc:'',solo:'',reg:'',page:0});render();break;
   case 'kadd':{const c=G.byId[id];setKills(id,killsOf(c)+(+el.dataset.n));break}
