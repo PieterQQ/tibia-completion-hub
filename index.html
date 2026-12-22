@@ -601,7 +601,7 @@ function creatureRows(vs,extra){
   if(vs.cls&&c.cls!==vs.cls)return false;if(vs.d&&c.d!==vs.d)return false;if(vs.o!==''&&vs.o!=null&&(vs.o==='c'?c.o!=='':c.o!==vs.o))return false;
   const dn=isDone(c),p=pget(c.id);
   if(vs.st==='todo'&&dn)return false;if(vs.st==='done'&&!dn)return false;if(vs.st==='started'&&(dn||!(p.k>0)))return false;
-  if(vs.ew==='miss'&&!(ewEligible(c)&&!p.ew))return false;if(vs.ew==='elig'&&!ewEligible(c))return false;
+  if(vs.ew==='miss'&&!(ewEligible(c)&&!p.ew))return false;if(vs.ew==='elig'&&!ewEligible(c))return false;if(vs.ew==='have'&&!p.ew)return false;
   if(vs.sc==='has'&&!c.soulCore)return false;if(vs.sc==='own'&&!p.scOwn)return false;if(vs.sc==='pit'&&p.pit)return false;
   if(vs.reg&&regionOf(c.loc)!==vs.reg)return false;
   if(vs.solo){const e=est(c,'solo');if(vs.solo==='ok'&&e.risk>2)return false;if(vs.solo==='hard'&&e.risk<=2)return false}
@@ -637,7 +637,7 @@ function filterBar(vs,regs){const o=(v,l,cur)=>`<option value="${esc(v)}" ${cur=
  <select data-vs="o">${o('','Rzadkość: wszystkie',vs.o)}${o('c','Common',vs.o)}${o('u','Uncommon',vs.o)}${o('r','Rare',vs.o)}${o('v','Very Rare',vs.o)}</select>
  <select data-vs="cls">${o('','Klasa: wszystkie',vs.cls)}${CLASSES.map(c=>o(c,c,vs.cls)).join('')}</select>
  <select data-vs="reg">${o('','Region: wszystkie',vs.reg)}${regs.map(r=>o(r,r,vs.reg)).join('')}</select>
- <select data-vs="ew">${o('','Echo Warden: dowolnie',vs.ew)}${o('elig','Kwalifikuje się',vs.ew)}${o('miss','Brakuje Echo Wardena',vs.ew)}</select>
+ <select data-vs="ew">${o('','Echo Warden: dowolnie',vs.ew)}${o('elig','Kwalifikuje się',vs.ew)}${o('miss','Brakuje Echo Wardena',vs.ew)}${o('have','Posiadam Echo Wardena',vs.ew)}</select>
  <select data-vs="sc">${o('','Soul Core: dowolnie',vs.sc)}${o('has','Ma Soul Core w grze',vs.sc)}${o('own','Posiadam Soul Core',vs.sc)}${o('pit','Soulpit nieukończony',vs.sc)}</select>
  <select data-vs="solo">${o('','Solo: dowolnie',vs.solo)}${o('ok','Bezpieczne solo',vs.solo)}${o('hard','Ryzykowne solo',vs.solo)}</select>
  <button class="btn sm" data-act="reset-filters">Wyczyść</button></div>`}
