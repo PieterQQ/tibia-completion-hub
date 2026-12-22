@@ -1146,13 +1146,14 @@ function vBank(){const vs=VS.bank,all=bankL(),goals=bankGoals();const last=all[a
  const cur=last?last.gp:0;
  const goalRows=goals.map(g=>{const pc=g.gp>0?Math.min(100,cur/g.gp*100):0,rest=Math.max(0,g.gp-cur);let eta='';
   if(rest<=0)eta='<b style="color:var(--em)">Osiągnięty</b>';else if(rate&&rate>0){const d=Math.ceil(rest/rate);eta=`przy obecnym tempie ok. <b>${d}</b> dni (${plDate(dAdd(today(),d))})`}else eta='tempo z ostatnich 30 dni nie jest dodatnie, brak prognozy';
-  return `<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:16px">${esc(g.name)}</b><span class="num"><b>${fmtGp(cur)}</b> / ${fmtGp(g.gp)} · <b>${fmt1(pc)}%</b></span></div><div style="margin:8px 0">${pbar(pc,pc>=100)}</div><div class="small muted" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${rest>0?'brakuje '+fmtGp(rest)+' · ':''}${eta}</span><span><button class="btn sm" data-act="bgoal-edit" data-t="${g.t}">Edytuj</button> <button class="btn sm" data-act="bgoal-del" data-t="${g.t}">Usuń</button></span></div></div>`}).join('');
+  const pic=g.img?`<img src="${esc(g.img)}" alt="" style="width:48px;height:48px;object-fit:contain;image-rendering:pixelated;background:var(--p3);border-radius:8px;padding:4px;flex:none">`:`<span style="width:48px;height:48px;border-radius:8px;background:var(--p3);display:grid;place-items:center;color:var(--mut);flex:none">${ico('bank')}</span>`;
+  return `<div class="card" style="margin:0"><div style="display:flex;gap:12px;align-items:center">${pic}<div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:16px">${esc(g.name)}${g.wiki?` <a class="small" href="${WIKI}/wiki/${encodeURIComponent(g.wiki.replace(/ /g,'_'))}" target="_blank" rel="noopener">TibiaWiki</a>`:''}</b><span class="num"><b>${fmtGp(cur)}</b> / ${fmtGp(g.gp)} · <b>${fmt1(pc)}%</b></span></div></div></div><div style="margin:8px 0">${pbar(pc,pc>=100)}</div><div class="small muted" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${rest>0?'brakuje '+fmtGp(rest)+' · ':''}${eta}</span> <span><button class="btn sm" data-act="bgoal-img" data-t="${g.t}">${g.img?'Zmień obrazek':'Szukaj obrazka'}</button> <label class="btn sm" style="cursor:pointer">Z pliku<input type="file" accept="image/*" data-gimg="${g.t}" style="display:none"></label> <button class="btn sm" data-act="bgoal-edit" data-t="${g.t}">Edytuj</button> <button class="btn sm" data-act="bgoal-del" data-t="${g.t}">Usuń</button></span></div></div>`}).join('');
  const eg=vs.gedit?goals.find(g=>g.t===vs.gedit):null;
  const lim=window.innerWidth<=760?10:20,hist=all.slice().reverse().slice(0,vs.all?9999:lim);
  return `<h1>Stan konta</h1><p class="sub">Codziennie wpisz, ile masz golda (bank + plecak, jak liczysz). Można skrótami: <code>250kk</code>, <code>1.2kkk</code>. Jeden wpis na dzień: drugi zapis z tą samą datą nadpisuje pierwszy. Cele mierzą postęp względem ostatniego wpisu, a prognoza liczy średni przyrost z ostatnich 30 dni.</p>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px">
  <div class="card"><h3>Dzisiejszy stan</h3><form id="bankForm" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end"><label class="fld">Data<input type="date" name="d" value="${today()}" required></label><label class="fld">Stan golda<input type="text" name="gp" inputmode="decimal" required placeholder="np. 245.5kk" autocomplete="off"></label><button class="btn pri" type="submit">Zapisz stan</button></form></div>
- <div class="card"><h3>${eg?'Edytuj cel':'Nowy cel'}</h3><form id="bgoalForm" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end"><label class="fld">Na co<input type="text" name="name" required value="${esc(eg?eg.name:'')}" placeholder="np. nowy set, dom"></label><label class="fld">Kwota<input type="text" name="gp" inputmode="decimal" required value="${eg?esc(fmtGp(eg.gp).replace(/\s/g,'').replace(',','.')):''}" placeholder="np. 1kkk"></label><span style="display:flex;gap:6px"><button class="btn pri" type="submit">${eg?'Zapisz':'Dodaj cel'}</button>${eg?'<button class="btn" type="button" data-act="bgoal-cancel">Anuluj</button>':''}</span></form></div></div>
+ <div class="card"><h3>${eg?'Edytuj cel':'Nowy cel'}</h3><form id="bgoalForm" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end"><label class="fld">Na co<input type="text" name="name" required value="${esc(eg?eg.name:'')}" placeholder="np. nowy set, dom"></label><label class="fld">Przedmiot (do obrazka)<input type="text" name="item" value="${esc(eg?eg.item||'':'')}" placeholder="np. Soulcrusher"></label><label class="fld">Kwota<input type="text" name="gp" inputmode="decimal" required value="${eg?esc(fmtGp(eg.gp).replace(/\s/g,'').replace(',','.')):''}" placeholder="np. 1kkk"></label><span style="display:flex;gap:6px"><button class="btn pri" type="submit">${eg?'Zapisz':'Dodaj cel'}</button>${eg?'<button class="btn" type="button" data-act="bgoal-cancel">Anuluj</button>':''}</span></form></div></div>
  ${goals.length?`<h2 style="margin-top:18px">Cele</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px">${goalRows}</div>`:''}
  <div class="grid g4" style="margin-top:14px">
   <div class="card kpi" style="cursor:default"><div class="l">Aktualny stan</div><div class="v">${last?fmtGp(last.gp):'—'}</div><div class="s">${last?'wpis z '+plDate(last.d):'brak wpisów'}</div></div>
@@ -1169,6 +1170,22 @@ function bankHover(e){const box=e.target.closest&&e.target.closest('.bankch');if
 document.addEventListener('pointermove',bankHover);
 document.addEventListener('pointerleave',e=>{},true);
 document.addEventListener('pointerout',e=>{const box=e.target.closest&&e.target.closest('.bankch');if(box&&!box.contains(e.relatedTarget)){box.querySelector('.bx').style.display='none';box.querySelector('.btip').style.display='none'}});
+
+const WIKI='https://tibia.fandom.com';
+function blobToData(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)})}
+function shrinkImg(src,max=64){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.imageSmoothingEnabled=k<1;x.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/png'))};i.onerror=rej;i.src=src})}
+async function wikiItemImg(name){
+ const api=q=>fetch(WIKI+'/api.php?format=json&origin=*&'+q).then(r=>{if(!r.ok)throw new Error('http');return r.json()});
+ let title=name.trim();
+ try{const o=await api('action=opensearch&limit=1&namespace=0&search='+encodeURIComponent(title));if(o[1]&&o[1][0])title=o[1][0]}catch(e){throw Object.assign(new Error('net'),{net:1})}
+ const r=await api('action=query&prop=imageinfo&iiprop=url&redirects=1&titles='+encodeURIComponent('File:'+title+'.gif'));
+ const pg=Object.values(r.query.pages)[0];const u=pg&&pg.imageinfo&&pg.imageinfo[0].url;if(!u)return null;
+ const b=await fetch(u).then(x=>x.blob());const d=await blobToData(b);let img=d;try{img=await shrinkImg(d,64)}catch(e){}
+ return {img,wiki:title}}
+async function goalImgLookup(t,q,quiet){const g=(S.settings.goals||[]).find(x=>x.t===t);if(!g)return;
+ try{const r=await wikiItemImg(q);if(!r){if(!quiet)toast('Nie znalazłam obrazka „'+q+'” na TibiaWiki. Sprawdź nazwę przedmiotu albo wgraj własny obrazek.');return}
+  mutate('obrazek celu',()=>{const x=(S.settings.goals||[]).find(y=>y.t===t);if(x){x.img=r.img;x.wiki=r.wiki;x.item=q}},{recent:'Obrazek celu: '+r.wiki});toast('Dodano obrazek: '+r.wiki,true)}
+ catch(e){toast(window.claude?'Tutaj (w Claude) strona nie może łączyć się z TibiaWiki. Otwórz aplikację na GitHub Pages i kliknij „Szukaj obrazka” przy celu albo wgraj obrazek z pliku. Obrazek zapisze się i będzie widoczny wszędzie.':'Nie udało się połączyć z TibiaWiki. Spróbuj ponownie za chwilę.')}}
 
 /* ===== Synchronizacja między urządzeniami przez prywatny GitHub Gist ===== */
 const GIST_KEY='tch.gist',GIST_FILE='tch-sync.json';
@@ -1324,7 +1341,7 @@ function onFormSubmit(e){if(e.target.id==='logForm'){e.preventDefault();const f=
  if(e.target.id==='bankForm'){e.preventDefault();const f=new FormData(e.target);const d=f.get('d')||today(),gp=parseGp(f.get('gp'));if(isNaN(gp)||gp<0){toast('Nie rozumiem kwoty. Wpisz np. 245.5kk albo 1200000.');return}
   mutate('stan konta',()=>{const B=S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d);B.push({d,gp})},{recent:'Stan konta '+d+': '+fmtGp(gp)});toast('Zapisano stan: '+fmtGp(gp),true);return}
  if(e.target.id==='bgoalForm'){e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')||'').trim(),gp=parseGp(f.get('gp'));if(!name||isNaN(gp)||gp<=0){toast('Podaj nazwę celu i kwotę, np. 1kkk.');return}
-  const t=VS.bank.gedit;mutate('cel',()=>{const G2=S.settings.goals=S.settings.goals||[];const g=t&&G2.find(x=>x.t===t);if(g)Object.assign(g,{name,gp});else G2.push({t:Date.now(),name,gp})},{recent:'Cel: '+name+' ('+fmtGp(gp)+')'});VS.bank.gedit=null;toast(t?'Zapisano cel':'Dodano cel: '+name,true);return}
+  const t=VS.bank.gedit,item=String(f.get('item')||'').trim(),nt=t||Date.now();let look=null;mutate('cel',()=>{const G2=S.settings.goals=S.settings.goals||[];const g=t&&G2.find(x=>x.t===t);if(g){if(item&&item!==g.item)look=item;Object.assign(g,{name,gp,item})}else{G2.push({t:nt,name,gp,item});look=item||name}},{recent:'Cel: '+name+' ('+fmtGp(gp)+')'});VS.bank.gedit=null;toast(t?'Zapisano cel':'Dodano cel: '+name,true);if(look)goalImgLookup(nt,look,!item);return}
  if(e.target.id==='goldForm'){e.preventDefault();const f=new FormData(e.target);const item=String(f.get('item')||'').trim(),boss=f.get('boss'),val=parseGp(f.get('value'));
   if(!item||!G.byId[boss]){toast('Podaj przedmiot i wybierz bossa');return}if(isNaN(val)){toast('Nie rozumiem wartości – wpisz np. 250000, 250k albo 1.5kk');return}
   const b=G.byId[boss];const qty=Math.max(1,+f.get('qty')||1);const date=f.get('date')||today();VS.gold.lastBoss=boss;
@@ -1382,6 +1399,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'bank-all':VS.bank.all=1;render();break;
   case 'bank-del':{const d=el.dataset.d;mutate('usunięcie stanu',()=>{S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d)},{recent:'Usunięto stan konta z '+d});toast('Usunięto wpis',true);break}
   case 'bgoal-edit':VS.bank.gedit=+el.dataset.t;render();window.scrollTo(0,0);break;
+  case 'bgoal-img':{const g=(S.settings.goals||[]).find(x=>x.t===+el.dataset.t);if(g){toast('Szukam obrazka na TibiaWiki…');goalImgLookup(g.t,g.item||g.name,false)}break}
   case 'bgoal-cancel':VS.bank.gedit=null;render();break;
   case 'bgoal-del':{const t=+el.dataset.t;mutate('usunięcie celu',()=>{S.settings.goals=(S.settings.goals||[]).filter(x=>x.t!==t)},{recent:'Usunięto cel'});toast('Usunięto cel',true);break}
   case 'gold-cancel':VS.gold.edit=null;render();break;
@@ -1416,7 +1434,7 @@ function addCustomBoss(cb){const b={id:cb.id,rid:null,name:cb.name,cat:cb.cat,cd
  document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a'))mnav(false)});
  document.getElementById('btnSave').onclick=()=>{Persist.lsSave();Persist.flush();toast(Persist.db?'Zapisano (chmura + przeglądarka)':'Zapisano w przeglądarce – pamiętaj o eksporcie JSON')};
  document.getElementById('btnUndo').onclick=undo;document.getElementById('veil').onclick=()=>{mnav(false);closeDrawer()};
- window.__tch={get G(){return G},get S(){return S},est,fmtH,isDone};setSave();render();
+ window.__tch={get G(){return G},get S(){return S},est,fmtH,isDone,wikiItemImg};setSave();render();
  if(window.claude&&typeof window.claude.use==='function'){
   Persist.connect();
   window.claude.use('downloads').then(d=>{DOWN=d}).catch(()=>{});
@@ -1424,6 +1442,8 @@ function addCustomBoss(cb){const b={id:cb.id,rid:null,name:cb.name,cat:cb.cat,cd
  }else{Persist.status=Persist.lsOk?'local':'none';setSave();checkInbox();Gist.load();if(Gist.on())Gist.sync()}
  window.addEventListener('beforeunload',()=>{Persist.lsSave()});
 })();
+
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.gimg||!t.files||!t.files[0])return;const id=+t.dataset.gimg;try{const d=await blobToData(t.files[0]);const img=await shrinkImg(d,64);mutate('obrazek celu',()=>{const g=(S.settings.goals||[]).find(x=>x.t===id);if(g)g.img=img},{recent:'Obrazek celu z pliku'});toast('Dodano obrazek',true)}catch(err){toast('Nie udało się wczytać tego pliku jako obrazka.')}});
 
 }
 </script>
