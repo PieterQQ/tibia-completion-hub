@@ -832,8 +832,8 @@ function vBackup(){const inbox=INBOX.filter(x=>!S.applied[x.id]);
  <div class="note ${Persist.status==='cloud'?'em':''}"><b>Jak działa zapis:</b> ${Persist.status==='cloud'?'postępy zapisują się automatycznie w bazie tego artefaktu w Claude (prywatnej, widocznej tylko dla właściciela) oraz w pamięci tej przeglądarki.':(Gist.on()?'postępy zapisują się w pamięci tej przeglądarki i synchronizują przez Twój prywatny Gist na GitHubie':'postępy zapisują się tylko w pamięci tej przeglądarki')+(Persist.lsOk?'':' (a tu nawet ona jest niedostępna!)')+'. Wyczyszczenie danych przeglądarki je usunie.'} Niezależnie od tego regularnie eksportuj kopię JSON – to jedyna kopia, którą masz pod pełną kontrolą. Synchronizacji z grą nie ma (Tibia nie udostępnia API Bestiary).</div>
  ${Gist.card()}
  ${inbox.length?`<div class="card" style="border-color:var(--em);margin-bottom:12px"><h3>Importy od Claude (${inbox.length})</h3>${inbox.map(x=>`<div class="row"><div><b>${esc(x.title)}</b><div class="why">${x.items.length} pozycji · ${esc(x.note||'')}</div></div><button class="btn em" data-act="inbox-preview" data-id="${esc(x.id)}">Podgląd i zatwierdzenie</button></div>`).join('')}</div>`:''}
- <div class="grid g2"><div class="card"><h3>Kopia zapasowa</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="exp-json">Eksport pełnej kopii (JSON)</button><button class="btn" data-act="exp-csv">Eksport postępów Bestiary (CSV)</button><button class="btn" data-act="exp-bcsv">Eksport Bosstiary (CSV)</button></div>
- <p class="small muted" style="margin-top:8px">Import (JSON lub CSV) pokaże podgląd zmian przed zapisem.</p><input type="file" accept=".json,.csv,.txt" data-act="imp-file"></div>
+ <div class="grid g2"><div class="card"><h3>Kopia zapasowa</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="exp-json">Eksport tej postaci (JSON)</button><button class="btn pri" data-xact="exp-all">Eksport wszystkich postaci (JSON)</button><button class="btn" data-act="exp-csv">Eksport postępów Bestiary (CSV)</button><button class="btn" data-act="exp-bcsv">Eksport Bosstiary (CSV)</button></div>
+ <p class="small muted" style="margin-top:8px">Import (JSON lub CSV) pokaże podgląd zmian przed zapisem. Plik „wszystkich postaci” wczyta obie postacie naraz, niezależnie od otwartej zakładki.</p><input type="file" accept=".json,.csv,.txt" data-act="imp-file"></div>
  <div class="card"><h3>Masowe oznaczanie</h3><p class="small muted">Wklej nazwy stworzeń – po jednej w linii (opcjonalnie z liczbą zabójstw po przecinku lub tabulatorze).</p><textarea id="bulkTxt" placeholder="Dragon Lord&#10;Hydra, 1000&#10;Demon"></textarea>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select id="bulkOp"><option value="done">Bestiary: ukończone</option><option value="kills">Bestiary: ustaw zabójstwa (z liczby)</option><option value="scOwn">Soul Core: posiadam</option><option value="scNot">Soul Core: nie posiadam</option><option value="scUsed">Soul Core: wykorzystany</option><option value="pit">Soulpit: ukończony</option><option value="ew">Echo Warden: pokonany</option></select><button class="btn em" data-act="bulk-preview">Podgląd</button></div></div>
  <div class="card"><h3>Import ze screenshotów</h3><p class="small muted">Wybierz zrzuty okna Bestiary/Bosstiary z klienta Tibii. Claude odczyta nazwy i liczby zabójstw (zużywa Twój limit Claude, wymaga zgody). Wynik zobaczysz przed zapisem. Działa tylko wewnątrz Claude.</p><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-act="shot-file" id="shotFile" ${SAMPLE?'':'disabled'}><div id="shotOut" class="small" style="margin-top:6px">${SAMPLE?'':'Niedostępne w tym widoku.'}</div></div>
@@ -877,7 +877,9 @@ function bulkPreview(){const op=$('#bulkOp').value,lines=$('#bulkTxt').value.spl
  previewChanges('Masowa zmiana',ch,()=>mutate('masowa zmiana ('+ch.length+')',()=>applyChanges(ch),{recent:'Masowa zmiana: '+ch.length+' pozycji'}))}
 function importText(name,txt){
  if(/\.json$/i.test(name)||/^\s*\{/.test(txt)){let o;try{o=JSON.parse(txt)}catch(e){toast('Niepoprawny JSON');return}
+  if(o&&o.profiles&&typeof o.profiles==='object'){importAllPreview(o);return}
   if(!o||typeof o!=='object'||!o.prog||!o.settings){toast('To nie jest kopia Tibia Completion Hub');return}
+  if(o.settings.nick&&S.settings.nick&&o.settings.nick!==S.settings.nick){toast('Ten plik jest postaci „'+o.settings.nick+'”, a otwarta jest zakładka „'+S.settings.nick+'”. Przełącz zakładkę i zaimportuj ponownie.');return}
   const ch=[];ch.unmatched=[];
   for(const [id,v] of Object.entries(o.prog||{})){const c=G.byId[id];if(!c){ch.unmatched.push(id);continue}for(const [f,val] of Object.entries(v)){if(JSON.stringify(pget(id)[f])!==JSON.stringify(val))ch.push({id,kind:'c',field:f,raw:val,to:String(val),from:pget(id)[f]==null?'—':String(pget(id)[f]),label:c.name})}}
   for(const [id,v] of Object.entries(o.boss||{})){const b=G.byId[id];if(!b){ch.unmatched.push(id);continue}for(const [f,val] of Object.entries(v)){if(JSON.stringify(bget(id)[f])!==JSON.stringify(val))ch.push({id,kind:'b',field:f,raw:val,to:typeof val==='object'?JSON.stringify(val):String(val),from:'',label:b.name})}}
@@ -1102,6 +1104,35 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-gac
  else if(a==='disconnect'){Gist.cfg=null;Gist.save();Gist.state='off';render();setSave();toast('Odłączono. Dane na tym urządzeniu zostały, Gist też.')}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='gistTok'){e.preventDefault();document.querySelector('[data-gact=connect]').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Gist.schedule(300)});
+
+/* ===== Eksport / import wszystkich postaci naraz (format jak plik synchronizacji) ===== */
+function docsToState(docs,pre){const o=freshState();let any=false;
+ for(const [rid,v] of Object.entries(docs)){if(pre?!rid.startsWith(pre):PROFILES.some(p=>p.pre&&rid.startsWith(p.pre)))continue;const id=rid.slice(pre.length);
+  if(id==='settings'){any=true;o.settings={...o.settings,...v.settings};o.meta=v.meta||o.meta;o.recent=v.recent||[];o.applied=v.applied||{};o.customBoss=v.customBoss||[]}
+  else if(/^p\d+$/.test(id)){any=true;Object.assign(o.prog,v.d||{})}else if(/^b\d+$/.test(id)){any=true;Object.assign(o.boss,v.d||{})}
+  else if(/^log-/.test(id))o.log.push(...(v.d||[]));else if(/^gold-/.test(id))o.gold.push(...(v.d||[]))}
+ return any?JSON.parse(JSON.stringify(o)):null}
+async function exportAll(){Persist.lsSave();const out={app:'Tibia Completion Hub',kind:'all-profiles',version:APP_VERSION,exported:new Date().toISOString(),profiles:{},shared:null};
+ let docs=null;if(Persist.db){try{const s=await Persist.db.collection('st').get();docs={};for(const d of s.docs)docs[d.id]=d.data()}catch(e){docs=null}}
+ for(const p of PROFILES){let st=null;if(p.id===PROF.id)st=JSON.parse(JSON.stringify(S));else{if(docs)st=docsToState(docs,p.pre);if(!st){try{const t=localStorage.getItem(p.ls);if(t)st=JSON.parse(t)}catch(e){}}
+   if(!st&&typeof EMBED_PROFILES!=='undefined'&&EMBED_PROFILES[p.id]){const sd=EMBED_PROFILES[p.id];st={...freshState(),...JSON.parse(JSON.stringify(sd)),settings:{...DEFAULT_SETTINGS,...p.def,...sd.settings,...(p.def.level?{level:p.def.level}:{})}}}}
+  if(st){delete st.split;delete st.party;out.profiles[p.id]=st}}
+ out.shared={split:S.split||[],party:S.party||[],upd:Date.now()};
+ saveFile('tibia-completion-hub-wszystkie-postacie-'+today()+'.json',JSON.stringify(out,null,1))}
+let PENDING_ALL=null;
+function importAllPreview(o){PENDING_ALL=o;const rows=PROFILES.filter(p=>o.profiles[p.id]).map(p=>{const s=o.profiles[p.id];const done=Object.values(s.prog||{}).filter(x=>x.done).length;return `<tr><td><b>${esc(p.name)}</b></td><td class="num">${Object.keys(s.prog||{}).length}</td><td class="num">${done}</td><td class="num">${Object.keys(s.boss||{}).length}</td><td class="num">${(s.gold||[]).length}</td></tr>`}).join('');
+ const sh=o.shared||{};modal(`<h2>Import wszystkich postaci</h2><p class="small">Ten plik zawiera dane kilku postaci. Import <b>zastąpi</b> postępy tych postaci na tym urządzeniu (i w Giście, jeśli synchronizacja jest włączona). Jeśli masz tu coś, czego nie ma w pliku – najpierw zrób eksport.</p>
+ <table><thead><tr><th class="ns">Postać</th><th class="ns">Bestiary (wpisy)</th><th class="ns">Ukończone</th><th class="ns">Bossy</th><th class="ns">Gold</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="small muted">Podział lootu: ${(sh.split||[]).length} przedmiotów, ${(sh.party||[]).length} osób – zostaną dołączone do istniejących (bez duplikatów).</p>
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" data-xact="imp-all-yes">Importuj</button><button class="btn" data-act="close-modal">Anuluj</button></div>`)}
+function importAllApply(){const o=PENDING_ALL;if(!o)return;PENDING_ALL=null;const now=Date.now();Persist.lsSave();
+ for(const p of PROFILES){const st=o.profiles[p.id];if(!st)continue;const c=JSON.parse(JSON.stringify(st));delete c.split;delete c.party;c.meta={...(c.meta||{}),updated:now};
+  if(p.id===PROF.id){const sp=S.split,pa=S.party;S=c;S.split=sp;S.party=pa;normS();HIST.length=0;updUndo()}else{try{localStorage.setItem(p.ls,JSON.stringify(c))}catch(e){}}}
+ const sh=o.shared||{};const hs=new Set(S.split.map(e=>e.t));for(const e of (sh.split||[]))if(!hs.has(e.t))S.split.push(e);for(const p of (sh.party||[]))if(!S.party.some(x=>x.id===p.id))S.party.push(p);
+ S.meta.updated=now;closeModal();Persist.dirty();invalidate();render();
+ if(Persist.db){(async()=>{for(const p of PROFILES){if(p.id===PROF.id||!o.profiles[p.id])continue;const keep=PROF;PROF=p;const cur=S;try{S=JSON.parse(localStorage.getItem(p.ls));S.split=cur.split;S.party=cur.party;const b=Persist.buckets();for(const [k,v] of Object.entries(b))if(k.startsWith('st/'+p.pre)&&(p.pre||!/^st\/zp-/.test(k)))await Persist.db.doc(k).set(v)}catch(e){}S=cur;PROF=keep}})()}
+ toast('Zaimportowano: '+PROFILES.filter(p=>o.profiles[p.id]).map(p=>p.name).join(', '))}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-xact]');if(!el)return;e.preventDefault();const a=el.dataset.xact;if(a==='exp-all')exportAll();else if(a==='imp-all-yes')importAllApply()});
 
 /* ===== Render & events ===== */
 const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,split:vSplit};
