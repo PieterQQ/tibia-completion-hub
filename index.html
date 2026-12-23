@@ -499,14 +499,14 @@ function staminaPlan(){const st=S.settings,S0=parseStam(st.stamina),B=+st.boostH
 
 /* ===== UI helpers ===== */
 const $=s=>document.querySelector(s);
-const ICON={bank:'M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18',
+const ICON={charm:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z',bank:'M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18',
  dashboard:'M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z',bestiary:'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 8h8M8 12h8M8 16h5',
  soulcores:'M12 2l7 7-7 13-7-13z M12 2v20',soulpits:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 5a4 4 0 100 8 4 4 0 000-8z',echo:'M2 12h3l3-7 4 14 3-7h7',
  optimizer:'M4 20V10M10 20V4M16 20v-7M22 20H2',routes:'M5 19a2 2 0 100-4 2 2 0 000 4zM19 9a2 2 0 100-4 2 2 0 000 4zM7 17c6 0 4-10 10-10',
  bosstiary:'M12 2l3 6 6 1-4 5 1 7-6-3-6 3 1-7-4-5 6-1z',solo:'M12 2a4 4 0 110 8 4 4 0 010-8zM4 22c0-5 4-8 8-8s8 3 8 8',rotation:'M20 12a8 8 0 11-3-6.2M20 4v5h-5',
  log:'M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5',stats:'M4 20h16M7 16V9M12 16V5M17 16v-4',settings:'M12 8a4 4 0 100 8 4 4 0 000-8zM3 12h2M19 12h2M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
  backup:'M12 3v12M7 10l5 5 5-5M4 21h16',split:'M4 7h16M4 12h16M4 17h16M9 4v16M15 4v16',gold:'M12 3a9 9 0 100 18 9 9 0 000-18zM9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.6-3 2-3 1-3 2 1.3 1.8 3 1.8 3-.8 3-1.8M12 6v12'};
-const NAV=[['dashboard','Dashboard'],['bestiary','Bestiary'],['soulcores','Soul Cores'],['soulpits','Soulpits'],['echo','Echo Wardens'],'-',['optimizer','Bestiary Optimizer'],['routes','Route Planner'],'-',['bosstiary','Bosstiary'],['solo','Solo Boss Analyzer'],['rotation','Boss Rotation'],['bank','Stan konta'],['gold','Gold Tracker'],['split','Podział lootu'],'-',['log','Activity Log'],['stats','Statistics'],['settings','Settings'],['backup','Backup & Import']];
+const NAV=[['dashboard','Dashboard'],['bestiary','Bestiary'],['soulcores','Soul Cores'],['soulpits','Soulpits'],['echo','Echo Wardens'],['charm','Charm Points'],'-',['optimizer','Bestiary Optimizer'],['routes','Route Planner'],'-',['bosstiary','Bosstiary'],['solo','Solo Boss Analyzer'],['rotation','Boss Rotation'],['bank','Stan konta'],['gold','Gold Tracker'],['split','Podział lootu'],'-',['log','Activity Log'],['stats','Statistics'],['settings','Settings'],['backup','Backup & Import']];
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
 const MBAR=[['dashboard','Start'],['bestiary','Bestiary'],['bosstiary','Bosstiary'],['split','Loot']];
 function renderNav(){const cur=route();const mb=document.getElementById('mbar');if(mb)mb.innerHTML=MBAR.map(x=>`<a href="#${x[0]}" class="${cur===x[0]?'on':''}">${ico(x[0])}<span>${x[1]}</span></a>`).join('')+`<button data-mnav="open" class="${MBAR.some(x=>x[0]===cur)?'':'on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Więcej</span></button>`;$('#nav').innerHTML=NAV.map(x=>x==='-'?'<div class="sep"></div>':`<a href="#${x[0]}" class="${cur===x[0]?'on':''}">${ico(x[0])}<span>${x[1]}</span></a>`).join('')}
@@ -551,7 +551,7 @@ function vDashboard(){
   <div class="chart" style="margin-top:10px">${byD.map(x=>`<div class="r"><span class="d-${x[3]}">${x[0]}</span>${pbar(x[1]/x[2]*100)}<span class="num small">${x[1]}/${x[2]}</span></div>`).join('')}</div></div></div></div>
   <div class="card"><h2>Dzisiaj</h2>${staminaCard(sp)}</div></div>
  <div class="grid g4">
-  ${kpi('Charm Points (razem, jak w grze)',fmt(t.cp+t.ewCPg),'Bestiary '+fmt(t.cp)+' + Echo Wardeni '+fmt(t.ewCPg)+' · brakuje '+fmt(t.cpAll+t.ewCPall-t.cp-t.ewCPg),(t.cp+t.ewCPg)/(t.cpAll+t.ewCPall)*100,'bestiary')}
+  ${kpi('Charm Points (razem, jak w grze)',fmt(t.cp+t.ewCPg),'Bestiary '+fmt(t.cp)+' + Echo Wardeni '+fmt(t.ewCPg)+' · brakuje '+fmt(t.cpAll+t.ewCPall-t.cp-t.ewCPg),(t.cp+t.ewCPg)/(t.cpAll+t.ewCPall)*100,'charm')}
   ${kpi('Echo Wardeni',fmt(t.ew)+' / '+fmt(t.ewAll),fmt(t.ewCPg)+' z '+fmt(t.ewCPall)+' CP z Echo Wardenów',t.ew/t.ewAll*100,'echo')}
   ${kpi('Soul Core\'y (posiadane, nieużyte)',fmt(t.sc),'w grze: '+fmt(t.scGame)+' rodzajów',null,'soulcores')}
   ${kpi('Ukończone Soulpity',fmt(t.pit),'Animus Mastery: '+fmt(t.pit)+' / '+fmt(t.scGame),t.pit/t.scGame*100,'soulpits')}
@@ -1187,6 +1187,40 @@ async function goalImgLookup(t,q,quiet){const g=(S.settings.goals||[]).find(x=>x
   mutate('obrazek celu',()=>{const x=(S.settings.goals||[]).find(y=>y.t===t);if(x){x.img=r.img;x.wiki=r.wiki;x.item=q}},{recent:'Obrazek celu: '+r.wiki});toast('Dodano obrazek: '+r.wiki,true)}
  catch(e){toast(window.claude?'Tutaj (w Claude) strona nie może łączyć się z TibiaWiki. Otwórz aplikację na GitHub Pages i kliknij „Szukaj obrazka” przy celu albo wgraj obrazek z pliku. Obrazek zapisze się i będzie widoczny wszędzie.':'Nie udało się połączyć z TibiaWiki. Spróbuj ponownie za chwilę.')}}
 
+/* ===== Zestawienie Charm Points ===== */
+function charmData(){const R={};for(const k of Object.keys(DIFF))R[k]={o:{n:0,d:0,cp:0,all:0},v:{n:0,d:0,cp:0,all:0},ew:{n:0,d:0,cp:0,all:0}};
+ const byC={},list=[];
+ for(const c of G.C){const p=pget(c.id),r=R[c.d][c.o==='v'?'v':'o'],v=cpOf(c),dn=isDone(c);r.n++;r.all+=v;if(dn){r.d++;r.cp+=v}
+  const bc=byC[c.cls]=byC[c.cls]||{n:0,d:0,cp:0,all:0,ew:0,ewd:0,ewcp:0,ewall:0};bc.n++;bc.all+=v;if(dn){bc.d++;bc.cp+=v}
+  let e=0;if(ewEligible(c)){const w=R[c.d].ew,x=ewCP(c);w.n++;w.all+=x;bc.ew++;bc.ewall+=x;if(p.ew){w.d++;w.cp+=x;bc.ewd++;bc.ewcp+=x;e=x}}
+  if(dn||e)list.push({c,b:dn?v:0,e})}
+ let tb=0,te=0,ab=0,ae=0;for(const k in R){tb+=R[k].o.cp+R[k].v.cp;ab+=R[k].o.all+R[k].v.all;te+=R[k].ew.cp;ae+=R[k].ew.all}
+ return {R,byC,list,tb,te,ab,ae}}
+function charmText(D){const L=[`Charm Points: ${S.settings.nick} (${today()})`,`RAZEM: ${D.tb+D.te}  (Bestiary ${D.tb} + Echo Wardeni ${D.te})`,'','Bestiary wg trudności:'];
+ for(const k in D.R){const r=D.R[k];L.push(`  ${DIFF[k].n}: ${r.o.d}/${r.o.n} × ${DIFF[k].cp} = ${r.o.cp}`+(r.v.n?` | Very Rare: ${r.v.d}/${r.v.n} × ${DIFF[k].cpv} = ${r.v.cp}`:''))}
+ L.push('','Echo Wardeni wg trudności:');for(const k in D.R){const r=D.R[k].ew;L.push(`  ${DIFF[k].n}: ${r.d}/${r.n} × ${DIFF[k].ew} = ${r.cp}`)}
+ L.push('','Klasy (Bestiary + Echo = razem):');for(const k of CLASSES.filter(x=>D.byC[x])){const b=D.byC[k];L.push(`  ${k}: ${b.cp} + ${b.ewcp} = ${b.cp+b.ewcp}  (ukończone ${b.d}/${b.n}, EW ${b.ewd}/${b.ew})`)}
+ L.push('','Stwory dające punkty (Bestiary / Echo):');for(const x of D.list.slice().sort((a,b)=>a.c.name.localeCompare(b.c.name)))L.push(`  ${x.c.name} [${DIFF[x.c.d].n}${x.c.o==='v'?', Very Rare':''}]: ${x.b} / ${x.e}`);return L.join('\n')}
+function vCharm(){const D=charmData(),tot=D.tb+D.te,g=S.settings.cpGame,diff=g!=null&&g!==''?tot-g:null;const vs=VS.charm=VS.charm||{};
+ const ks=Object.keys(DIFF);const row=(a,b,c,d,e,f)=>`<tr><td data-l="Trudność">${a}</td><td class="num" data-l="CP za stwora">${b}</td><td class="num" data-l="Ukończone">${c}</td><td class="num" data-l="Zdobyte CP"><b>${fmt(d)}</b></td><td class="num" data-l="Możliwe CP">${fmt(e)}</td><td class="num" data-l="Brakuje">${f?fmt(f):'—'}</td></tr>`;
+ const bt=ks.flatMap(k=>{const r=D.R[k],o=[row(DIFF[k].n,DIFF[k].cp,r.o.d+' / '+r.o.n,r.o.cp,r.o.all,r.o.all-r.o.cp)];if(r.v.n)o.push(row(DIFF[k].n+' · Very Rare',DIFF[k].cpv,r.v.d+' / '+r.v.n,r.v.cp,r.v.all,r.v.all-r.v.cp));return o}).join('');
+ const et=ks.map(k=>{const r=D.R[k].ew;return row(DIFF[k].n,DIFF[k].ew,r.d+' / '+r.n,r.cp,r.all,r.all-r.cp)}).join('');
+ const sum=(a,b,c)=>`<tr style="border-top:2px solid var(--ln)"><td><b>Razem</b></td><td></td><td class="num"><b>${a}</b></td><td class="num"><b>${fmt(b)}</b></td><td class="num">${fmt(c)}</td><td class="num">${fmt(c-b)}</td></tr>`;
+ const nb=ks.reduce((s,k)=>s+D.R[k].o.d+D.R[k].v.d,0),nbA=G.C.length,ne=ks.reduce((s,k)=>s+D.R[k].ew.d,0),neA=ks.reduce((s,k)=>s+D.R[k].ew.n,0);
+ const th='<thead><tr><th class="ns">Trudność</th><th class="ns num">CP za stwora</th><th class="ns num">Ukończone</th><th class="ns num">Zdobyte CP</th><th class="ns num">Możliwe CP</th><th class="ns num">Brakuje</th></tr></thead>';
+ const cls=CLASSES.filter(x=>D.byC[x]).map(k=>{const b=D.byC[k];return `<tr><td data-l="Klasa">${esc(k)}</td><td class="num" data-l="Ukończone">${b.d} / ${b.n}</td><td class="num" data-l="CP Bestiary">${fmt(b.cp)}</td><td class="num" data-l="Echo Wardeni">${b.ewd} / ${b.ew}</td><td class="num" data-l="CP Echo">${fmt(b.ewcp)}</td><td class="num" data-l="Razem"><b>${fmt(b.cp+b.ewcp)}</b></td></tr>`}).join('');
+ const lst=D.list.slice().sort((a,b)=>DIFF[a.c.d].ord-DIFF[b.c.d].ord||a.c.name.localeCompare(b.c.name)).filter(x=>!vs.q||x.c.name.toLowerCase().includes(vs.q.toLowerCase())||DIFF[x.c.d].n.toLowerCase().startsWith(vs.q.toLowerCase()));
+ return `<h1>Charm Points: zestawienie</h1><p class="sub">Wszystkie punkty postaci <b>${esc(S.settings.nick)}</b>, policzone z Twoich aktualnych danych: ukończone stwory w Bestiary plus pierwsze pokonanie Echo Wardena danego stwora. Punkty wg TibiaWiki: Bestiary ${ks.map(k=>DIFF[k].cp).join('/')}, bardzo rzadkie ${ks.map(k=>DIFF[k].cpv).join('/')}, Echo Warden ${ks.map(k=>DIFF[k].ew).join('/')} (Harmless → Challenging).</p>
+ <div class="grid g4">
+  <div class="card kpi" style="cursor:default"><div class="l">Razem w aplikacji</div><div class="v">${fmt(tot)}</div><div class="s">z ${fmt(D.ab+D.ae)} możliwych</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Bestiary</div><div class="v" style="font-size:24px">${fmt(D.tb)}</div><div class="s">${nb} / ${nbA} ukończonych stworów</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Echo Wardeni</div><div class="v" style="font-size:24px">${fmt(D.te)}</div><div class="s">${ne} / ${neA} pokonanych</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Porównanie z grą</div><form id="cpGameForm" style="display:flex;gap:6px;margin:4px 0"><input type="text" inputmode="numeric" name="v" value="${g!=null?esc(String(g)):''}" placeholder="CP w grze" style="width:110px"><button class="btn sm" type="submit">OK</button></form><div class="s">${diff==null?'wpisz liczbę z gry':diff===0?'<b style="color:var(--em)">zgadza się co do punktu</b>':`aplikacja ma <b style="color:${diff>0?'var(--org)':'var(--red)'}">${diff>0?'+':'−'}${fmt(Math.abs(diff))}</b> ${diff>0?'więcej':'mniej'} niż gra`}</div></div></div>
+ <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Bestiary według trudności</h3><button class="btn sm" data-act="charm-txt">Zestawienie jako tekst</button></div><table>${th}<tbody>${bt}${sum(nb+' / '+nbA,D.tb,D.ab)}</tbody></table></div>
+ <div class="card" style="margin-top:12px"><h3>Echo Wardeni według trudności</h3><p class="small muted" style="margin-top:0">Liczone są tylko stwory Common i Uncommon, bo tylko one mają Echo Wardenów.</p><table>${th}<tbody>${et}${sum(ne+' / '+neA,D.te,D.ae)}</tbody></table></div>
+ <div class="card" style="margin-top:12px"><h3>Według klas</h3><table><thead><tr><th class="ns">Klasa</th><th class="ns num">Ukończone</th><th class="ns num">CP Bestiary</th><th class="ns num">Echo Wardeni</th><th class="ns num">CP Echo</th><th class="ns num">Razem</th></tr></thead><tbody>${cls}</tbody></table></div>
+ <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Stwory, które dają punkty (${D.list.length})</h3><input type="search" id="charmQ" value="${esc(vs.q||'')}" placeholder="Szukaj stwora lub trudności" style="max-width:240px"></div><table><thead><tr><th class="ns">Stwór</th><th class="ns">Klasa</th><th class="ns">Trudność</th><th class="ns num">Bestiary</th><th class="ns num">Echo</th><th class="ns num">Razem</th></tr></thead><tbody>${lst.map(x=>`<tr><td data-l="Stwór">${esc(x.c.name)}</td><td data-l="Klasa">${esc(x.c.cls)}</td><td data-l="Trudność">${DIFF[x.c.d].n}${x.c.o==='v'?' · Very Rare':''}</td><td class="num" data-l="Bestiary">${x.b||'—'}</td><td class="num" data-l="Echo">${x.e||'—'}</td><td class="num" data-l="Razem"><b>${x.b+x.e}</b></td></tr>`).join('')}</tbody></table></div>`}
+
 /* ===== Synchronizacja między urządzeniami przez prywatny GitHub Gist ===== */
 const GIST_KEY='tch.gist',GIST_FILE='tch-sync.json';
 const Gist={cfg:null,busy:false,again:false,timer:null,state:'off',msg:'',last:0,
@@ -1285,7 +1319,7 @@ function importAllApply(){const o=PENDING_ALL;if(!o)return;PENDING_ALL=null;cons
 document.addEventListener('click',e=>{const el=e.target.closest('[data-xact]');if(!el)return;e.preventDefault();const a=el.dataset.xact;if(a==='exp-all')exportAll();else if(a==='imp-all-yes')importAllApply()});
 
 /* ===== Render & events ===== */
-const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,bank:vBank,split:vSplit};
+const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,charm:vCharm,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,bank:vBank,split:vSplit};
 let lastRoute=null;
 function render(){const r=route();renderNav();const m=$('#main');const keepFocus=document.activeElement&&m.contains(document.activeElement)?{sel:focusSel(document.activeElement),pos:document.activeElement.selectionStart}:null;
  try{m.innerHTML=VIEWS[r]()}catch(e){console.error(e);m.innerHTML=`<h1>Błąd widoku</h1><p class="red">${esc(e.message)}</p><p class="small muted">Twoje dane są bezpieczne. Spróbuj odświeżyć albo wyeksportuj kopię w Backup & Import.</p>`}
@@ -1338,6 +1372,7 @@ function onFormSubmit(e){if(e.target.id==='logForm'){e.preventDefault();const f=
   const rec={item,value:val,qty:Math.max(1,+f.get('qty')||1),date:f.get('date')||today(),people,holder,boss:f.get('boss')||'',note:f.get('note')||''};VS.split.lastPeople=people;
   if(VS.split.edit){const t=VS.split.edit;mutate('edycja '+item,()=>{const x=S.split.find(z=>z.t===t);if(x)Object.assign(x,rec)},{recent:'Edytowano: '+item});VS.split.edit=null;render();toast('Zapisano zmiany');return}
   mutate('przedmiot '+item,()=>{S.split.push({t:Date.now(),...rec,status:'czeka'})},{recent:`Podział: ${item} (${fmtGp(val*rec.qty)}) na ${people.length} os.`});toast('Dodano: '+item+' – '+fmtGp(val*rec.qty/people.length)+' na osobę',true);return}
+ if(e.target.id==='cpGameForm'){e.preventDefault();const v=String(new FormData(e.target).get('v')||'').replace(/[\s.,]/g,'');mutate('CP w grze',()=>{S.settings.cpGame=v===''?null:+v},{});return}
  if(e.target.id==='bankForm'){e.preventDefault();const f=new FormData(e.target);const d=f.get('d')||today(),gp=parseGp(f.get('gp'));if(isNaN(gp)||gp<0){toast('Nie rozumiem kwoty. Wpisz np. 245.5kk albo 1200000.');return}
   mutate('stan konta',()=>{const B=S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d);B.push({d,gp})},{recent:'Stan konta '+d+': '+fmtGp(gp)});toast('Zapisano stan: '+fmtGp(gp),true);return}
  if(e.target.id==='bgoalForm'){e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')||'').trim(),gp=parseGp(f.get('gp'));if(!name||isNaN(gp)||gp<=0){toast('Podaj nazwę celu i kwotę, np. 1kkk.');return}
@@ -1350,8 +1385,8 @@ function onFormSubmit(e){if(e.target.id==='logForm'){e.preventDefault();const f=
  if(e.target.id==='bossForm'){e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')||'').trim();if(!name)return;const cb={id:'b-'+slug(name)+'-custom',name,cat:f.get('cat'),cd:f.get('cd')===''?null:+f.get('cd'),hp:f.get('hp')?+f.get('hp'):null,loc:f.get('loc')||'',custom:1};
   if(G.byId[cb.id]){toast('Już istnieje');return}mutate('dodanie bossa',()=>{S.customBoss=S.customBoss||[];S.customBoss.push(cb);addCustomBoss(cb)},{recent:'Dodano bossa: '+name});closeModal()}}
 document.addEventListener('submit',e=>{e.preventDefault();onFormSubmit(e)});
-function trySubmit(form){if(!form||!/^(logForm|goldForm|bankForm|bgoalForm|splitForm|partyForm|bossForm)$/.test(form.id))return false;if(form.reportValidity&&!form.reportValidity())return true;onFormSubmit({target:form,preventDefault(){}});return true}
-document.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form&&/^(logForm|goldForm|bankForm|bgoalForm|splitForm|partyForm|bossForm)$/.test(b.form.id)){e.preventDefault();e.stopPropagation();trySubmit(b.form)}},true);
+function trySubmit(form){if(!form||!/^(logForm|goldForm|bankForm|bgoalForm|cpGameForm|splitForm|partyForm|bossForm)$/.test(form.id))return false;if(form.reportValidity&&!form.reportValidity())return true;onFormSubmit({target:form,preventDefault(){}});return true}
+document.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form&&/^(logForm|goldForm|bankForm|bgoalForm|cpGameForm|splitForm|partyForm|bossForm)$/.test(b.form.id)){e.preventDefault();e.stopPropagation();trySubmit(b.form)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.form&&!/checkbox|radio/.test(e.target.type)){if(trySubmit(e.target.form))e.preventDefault()}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
  if(el.tagName==='INPUT'&&el.type!=='button')return;
@@ -1395,6 +1430,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'exp-scsv':saveFile('podzial-lootu-'+today()+'.csv',expSCSV());break;
   case 'gold-del':{const t=+el.dataset.t;const e=S.gold.find(x=>x.t===t);mutate('usunięcie dropu',()=>{S.gold=S.gold.filter(x=>x.t!==t)},{recent:'Usunięto drop: '+(e?e.item:'')});toast('Usunięto drop',true);break}
   case 'gold-edit':VS.gold.edit=+el.dataset.t;render();window.scrollTo(0,0);break;
+  case 'charm-txt':modal(`<h3>Zestawienie Charm Points</h3><textarea readonly style="width:100%;height:50vh;font:12px/1.4 ui-monospace,monospace">${esc(charmText(charmData()))}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" data-act="copy-modal">Kopiuj</button><button class="btn" data-act="modal-close">Zamknij</button></div>`);break;
   case 'bank-per':VS.bank.per=el.dataset.v;render();break;
   case 'bank-all':VS.bank.all=1;render();break;
   case 'bank-del':{const d=el.dataset.d;mutate('usunięcie stanu',()=>{S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d)},{recent:'Usunięto stan konta z '+d});toast('Usunięto wpis',true);break}
@@ -1414,6 +1450,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'bulk-preview':bulkPreview();break;
   case 'apply-pending':if(PENDING){const p=PENDING;PENDING=null;closeModal();p.onApply();toast('Zapisano zmiany',true)}break;
   case 'close-modal':closeModal();break;
+  case 'modal-close':closeModal();break;
   case 'modal-bg':if(e.target===el)closeModal();break;
   case 'copy-modal':{const ta=$('#modalHost textarea');navigator.clipboard&&navigator.clipboard.writeText(ta.value).then(()=>toast('Skopiowano'),()=>{ta.select();toast('Zaznaczono – skopiuj Ctrl+C')});break}
   case 'inbox-preview':inboxPreview(id);break;
@@ -1444,6 +1481,8 @@ function addCustomBoss(cb){const b={id:cb.id,rid:null,name:cb.name,cat:cb.cat,cd
 })();
 
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.gimg||!t.files||!t.files[0])return;const id=+t.dataset.gimg;try{const d=await blobToData(t.files[0]);const img=await shrinkImg(d,64);mutate('obrazek celu',()=>{const g=(S.settings.goals||[]).find(x=>x.t===id);if(g)g.img=img},{recent:'Obrazek celu z pliku'});toast('Dodano obrazek',true)}catch(err){toast('Nie udało się wczytać tego pliku jako obrazka.')}});
+
+document.addEventListener('input',e=>{if(e.target.id==='charmQ'){VS.charm.q=e.target.value;const pos=e.target.selectionStart;render();const n=document.getElementById('charmQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
 
 }
 </script>
