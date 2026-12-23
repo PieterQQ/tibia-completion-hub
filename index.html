@@ -218,6 +218,9 @@ function fmtRange(h,lo=.75,hi=1.4){if(h==null||!isFinite(h))return '—';if(h===
 const DIFF={
  H:{n:'Harmless',k:25,cp:1,cpv:5,ew:1,ord:0},T:{n:'Trivial',k:250,cp:5,cpv:10,ew:2,ord:1},E:{n:'Easy',k:500,cp:15,cpv:30,ew:5,ord:2},
  M:{n:'Medium',k:1000,cp:25,cpv:50,ew:10,ord:3},D:{n:'Hard',k:2500,cp:50,cpv:100,ew:15,ord:4},C:{n:'Challenging',k:5000,cp:100,cpv:200,ew:30,ord:5}};
+/* Źródła dropów spoza Bosstiary (Gold Tracker, podział lootu) */
+const GOLD_SRC=[{id:'x-plunder-patriarch',name:'Plunder Patriarch',loc:'Gnomprona',wiki:'https://tibia.fandom.com/wiki/Plunder_Patriarch',note:'Rzadki stwór, nie boss z Bosstiary. Pojawia się losowo po zabiciu stworzenia w Gnompronie, częściej przy wyższym hazardzie. Zawsze daje co najmniej jeden przedmiot z Primal Set.'}];
+function srcOpts(sel){return `<optgroup label="Inne źródła (spoza Bosstiary)">${GOLD_SRC.map(x=>`<option value="${x.id}" ${sel===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`}
 const OCC={'':'Common',u:'Uncommon',r:'Rare',v:'Very Rare'};
 const CLASSES=["Amphibic","Aquatic","Bird","Construct","Demon","Dragon","Elemental","Extra Dimensional","Fey","Giant","Human","Humanoid","Inkborn","Lycanthrope","Magical","Mammal","Plant","Reptile","Slime","Undead","Vermin"];
 const BCAT={B:{n:'Bane',t:[25,100,300],p:[5,15,30]},A:{n:'Archfoe',t:[5,20,60],p:[10,30,60]},N:{n:'Nemesis',t:[1,3,5],p:[10,30,60]}};
@@ -1005,7 +1008,7 @@ function vGold(){const vs=VS.gold,L=goldRows(),ed=vs.edit?S.gold.find(e=>e.t===v
  const freq=Object.entries(itm).sort((a,b)=>b[1].n-a[1].n).slice(0,10);
  const mon={};for(const e of L){const m=(e.date||'').slice(0,7);mon[m]=(mon[m]||0)+gv(e)}const M=Object.entries(mon).sort().slice(-12);const mmx=Math.max(1,...M.map(x=>x[1]));
  const cat={B:0,A:0,N:0};for(const e of L){const b=G.byId[e.boss];if(b&&cat[b.cat]!=null)cat[b.cat]+=gv(e)}
- const bossOpts=['N','A','B'].map(k=>`<optgroup label="${BCAT[k].n}">${G.B.filter(b=>b.cat===k).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="${b.id}" ${(ed?ed.boss:vs.lastBoss)===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</optgroup>`).join('');
+ const bossOpts=['N','A','B'].map(k=>`<optgroup label="${BCAT[k].n}">${G.B.filter(b=>b.cat===k).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="${b.id}" ${(ed?ed.boss:vs.lastBoss)===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</optgroup>`).join('')+srcOpts(ed?ed.boss:vs.lastBoss);
  const period=[['all','Cały czas'],['30','30 dni'],['90','90 dni'],['year','Ten rok']];
  return `<h1>Gold Tracker</h1><p class="sub">Zapisuj dropy z bossów: przedmiot, boss z listy Bosstiary, data i wartość. Wartość wpisujesz po swojemu (cena rynkowa albo NPC), można skrótami: <code>500k</code>, <code>1.2kk</code>. „Wartość na kill” dzieli sumę dropów przez liczbę zabójstw bossa z zakładki Bosstiary.</p>${sampleBtn()}
  <div class="card" style="${ed?'border-color:var(--gold)':''}"><h3>${ed?'Edytuj drop':'Nowy drop'}</h3><form id="goldForm" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end">
@@ -1058,7 +1061,7 @@ function vSplit(){const vs=VS.split,ed=vs.edit?S.split.find(e=>e.t===vs.edit):nu
  const pre=ed?ed.people:(vs.lastPeople||[]);
  const pOpts=sel=>`<option value="">—</option>`+AP.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.name)}</option>`).join('')+((sel&&!AP.some(p=>p.id===sel))?`<option value="${sel}" selected>${esc(pName(sel))}</option>`:'');
  const items=[...new Set([...S.split.map(e=>e.item),...(S.gold||[]).map(e=>e.item)])].sort();
- const bossOpts=`<option value="">— bez bossa —</option>`+['N','A','B'].map(k=>`<optgroup label="${BCAT[k].n}">${G.B.filter(b=>b.cat===k).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="${b.id}" ${ed&&ed.boss===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</optgroup>`).join('');
+ const bossOpts=`<option value="">— bez bossa —</option>`+['N','A','B'].map(k=>`<optgroup label="${BCAT[k].n}">${G.B.filter(b=>b.cat===k).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="${b.id}" ${ed&&ed.boss===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</optgroup>`).join('')+srcOpts(ed?ed.boss:'');
  let L=S.split.slice();if(vs.st)L=L.filter(e=>e.status===vs.st);if(vs.person)L=L.filter(e=>(e.people||[]).includes(vs.person));
  if(vs.q){const q=vs.q.toLowerCase();L=L.filter(e=>e.item.toLowerCase().includes(q))}
  L.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.t-a.t);
@@ -1392,7 +1395,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  if(el.tagName==='INPUT'&&el.type!=='button')return;
  switch(a){
   case 'go':location.hash=el.dataset.to;break;
-  case 'open':e.preventDefault();openDrawer(id);break;
+  case 'open':e.preventDefault();if(G.byId[id]&&G.byId[id].kind==='x'){window.open(G.byId[id].wiki,'_blank','noopener');break}openDrawer(id);break;
   case 'close-drawer':closeDrawer();break;
   case 'sort':{const vs=VS.bestiary,k=el.dataset.k;vs.dir=vs.sort===k?-vs.dir:1;vs.sort=k;render();break}
   case 'bsort':{const vs=VS.bt,k=el.dataset.k;vs.dir=vs.sort===k?-vs.dir:1;vs.sort=k;render();break}
@@ -1467,6 +1470,7 @@ function addCustomBoss(cb){const b={id:cb.id,rid:null,name:cb.name,cat:cb.cat,cd
 /* ===== Init ===== */
 (function init(){
  G=parseGame();G.byId={};for(const c of G.C){c.kind='c';G.byId[c.id]=c}for(const b of G.B){b.kind='b';G.byId[b.id]=b}
+for(const x of GOLD_SRC){x.kind='x';G.byId[x.id]=x}
  loadState();renderProf();document.addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b){switchProfile(b.dataset.prof);return}const m=e.target.closest('[data-mnav]');if(m){mnav(m.dataset.mnav==='open')}});
  document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a'))mnav(false)});
  document.getElementById('btnSave').onclick=()=>{Persist.lsSave();Persist.flush();toast(Persist.db?'Zapisano (chmura + przeglądarka)':'Zapisano w przeglądarce – pamiętaj o eksporcie JSON')};
