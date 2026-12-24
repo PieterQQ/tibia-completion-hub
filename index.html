@@ -74,6 +74,7 @@ tr.done td{opacity:.62}
 .kills input{width:78px;text-align:right;min-height:30px;padding:3px 6px}
 .mini{height:5px;background:var(--p3);border-radius:9px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle}
 .mini i{display:block;height:100%;background:var(--em)}
+.xpbars{display:flex;align-items:flex-end;gap:3px;height:190px;padding:10px 0 22px;overflow-x:auto}.xpb{flex:1 0 10px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.xpb span{display:block;background:var(--gold);border-radius:4px 4px 0 0;min-height:1px}.xpb i{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--mut);white-space:nowrap}.xpb:nth-child(odd) i{}
 .bankch{position:relative}.btip{position:absolute;pointer-events:none;background:var(--p3);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;min-width:120px}
 .clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px}.clst{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:12px;color:inherit;cursor:pointer;font:inherit}.clst:hover{border-color:var(--gold)}.clst b{font-size:15px}.clst .cn{font-size:20px;font-weight:700}.clst.full{opacity:.7}.clshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.clshead b{font-size:17px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
@@ -381,7 +382,7 @@ function normS(){S.settings={...profDefaults(),...(S.settings||{})};S.prog=S.pro
 async function switchProfile(id){if(id===PROF.id)return;Persist.lsSave();clearTimeout(Persist.timer);try{await Persist.flush()}catch(e){}
  const sh={split:S.split,party:S.party};PROF=PROFILES.find(p=>p.id===id)||PROFILES[0];try{localStorage.setItem('tch.profile',PROF.id)}catch(e){}
  HIST.length=0;updUndo();closeDrawer&&closeDrawer();loadState();S.split=sh.split;S.party=sh.party;invalidate();renderProf();render();
- if(Persist.db){Persist.status='local';setSave();await Persist.load()}else checkInbox();toast('Postać: '+S.settings.nick,true)}
+ if(Persist.db){Persist.status='local';setSave();await Persist.load()}else checkInbox();toast('Postać: '+S.settings.nick,true);if(typeof XP!=='undefined')XP.check(false)}
 function renderProf(){document.querySelectorAll('.proftabs').forEach(el=>{el.innerHTML=PROFILES.map(p=>`<button class="${p.id===PROF.id?'on':''}" data-prof="${p.id}">${esc(p.name)}</button>`).join('')})}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function setSave(){const d=document.getElementById('saveDot'),t=document.getElementById('saveTxt'),s=document.getElementById('saveSub');if(!d)return;
@@ -502,14 +503,14 @@ function staminaPlan(){const st=S.settings,S0=parseStam(st.stamina),B=+st.boostH
 
 /* ===== UI helpers ===== */
 const $=s=>document.querySelector(s);
-const ICON={charm:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z',bank:'M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18',
+const ICON={exp:'M4 19V9M10 19V5M16 19v-7M22 19H2',charm:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z',bank:'M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18',
  dashboard:'M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z',bestiary:'M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4zM8 8h8M8 12h8M8 16h5',
  soulcores:'M12 2l7 7-7 13-7-13z M12 2v20',soulpits:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 5a4 4 0 100 8 4 4 0 000-8z',echo:'M2 12h3l3-7 4 14 3-7h7',
  optimizer:'M4 20V10M10 20V4M16 20v-7M22 20H2',routes:'M5 19a2 2 0 100-4 2 2 0 000 4zM19 9a2 2 0 100-4 2 2 0 000 4zM7 17c6 0 4-10 10-10',
  bosstiary:'M12 2l3 6 6 1-4 5 1 7-6-3-6 3 1-7-4-5 6-1z',solo:'M12 2a4 4 0 110 8 4 4 0 010-8zM4 22c0-5 4-8 8-8s8 3 8 8',rotation:'M20 12a8 8 0 11-3-6.2M20 4v5h-5',
  log:'M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5',stats:'M4 20h16M7 16V9M12 16V5M17 16v-4',settings:'M12 8a4 4 0 100 8 4 4 0 000-8zM3 12h2M19 12h2M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
  backup:'M12 3v12M7 10l5 5 5-5M4 21h16',split:'M4 7h16M4 12h16M4 17h16M9 4v16M15 4v16',gold:'M12 3a9 9 0 100 18 9 9 0 000-18zM9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.6-3 2-3 1-3 2 1.3 1.8 3 1.8 3-.8 3-1.8M12 6v12'};
-const NAV=[['dashboard','Dashboard'],['bestiary','Bestiary'],['soulcores','Soul Cores'],['soulpits','Soulpits'],['echo','Echo Wardens'],['charm','Charm Points'],'-',['optimizer','Bestiary Optimizer'],['routes','Route Planner'],'-',['bosstiary','Bosstiary'],['solo','Solo Boss Analyzer'],['rotation','Boss Rotation'],['bank','Stan konta'],['gold','Gold Tracker'],['split','Podział lootu'],'-',['log','Activity Log'],['stats','Statistics'],['settings','Settings'],['backup','Backup & Import']];
+const NAV=[['dashboard','Dashboard'],['bestiary','Bestiary'],['soulcores','Soul Cores'],['soulpits','Soulpits'],['echo','Echo Wardens'],['charm','Charm Points'],'-',['optimizer','Bestiary Optimizer'],['routes','Route Planner'],'-',['bosstiary','Bosstiary'],['solo','Solo Boss Analyzer'],['rotation','Boss Rotation'],['exp','Doświadczenie'],['bank','Stan konta'],['gold','Gold Tracker'],['split','Podział lootu'],'-',['log','Activity Log'],['stats','Statistics'],['settings','Settings'],['backup','Backup & Import']];
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
 const MBAR=[['dashboard','Start'],['bestiary','Bestiary'],['bosstiary','Bosstiary'],['split','Loot']];
 function renderNav(){const cur=route();const mb=document.getElementById('mbar');if(mb)mb.innerHTML=MBAR.map(x=>`<a href="#${x[0]}" class="${cur===x[0]?'on':''}">${ico(x[0])}<span>${x[1]}</span></a>`).join('')+`<button data-mnav="open" class="${MBAR.some(x=>x[0]===cur)?'':'on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Więcej</span></button>`;$('#nav').innerHTML=NAV.map(x=>x==='-'?'<div class="sep"></div>':`<a href="#${x[0]}" class="${cur===x[0]?'on':''}">${ico(x[0])}<span>${x[1]}</span></a>`).join('')}
@@ -1125,22 +1126,23 @@ function bankAt(L,ds){let v=null;for(const e of L){if(e.d<=ds)v=e;else break}ret
 function bankRate(L){if(L.length<2)return null;const last=L[L.length-1];const ref=bankAt(L,dAdd(last.d,-30))||L[0];const days=dDiff(ref.d,last.d);return days>0?(last.gp-ref.gp)/days:null}
 function plDate(ds){const [y,m,d]=ds.split('-');return d+'.'+m+'.'+y}
 function niceStep(R){const p=Math.pow(10,Math.floor(Math.log10((R||1)/5)));for(const k of[1,2,2.5,5,10])if(R/(k*p)<=6)return k*p;return 10*p}
-function bankChart(L,goals){
- if(L.length<2)return '<p class="muted small">Wykres pojawi się po dwóch wpisach z różnych dni.</p>';
+function lineChart(P,refs,fy,fk,aria){
+ if(P.length<2)return '<p class="muted small">Wykres pojawi się po dwóch wpisach z różnych dni.</p>';
  const mob=window.innerWidth<=760,W=mob?400:820,H=mob?260:300,pl=mob?62:78,pr=16,pt=16,pb=30,iw=W-pl-pr,ih=H-pt-pb;
- const d0=L[0].d,span=Math.max(1,dDiff(d0,L[L.length-1].d));
- const act=goals.filter(g=>g.gp>0);let lo=Math.min(...L.map(e=>e.gp)),hi=Math.max(...L.map(e=>e.gp));
- const near=act.filter(g=>g.gp<=hi*1.6);for(const g of near)hi=Math.max(hi,g.gp);
+ const d0=P[0].d,span=Math.max(1,dDiff(d0,P[P.length-1].d));
+ let lo=Math.min(...P.map(e=>e.v)),hi=Math.max(...P.map(e=>e.v));
+ const near=refs.filter(g=>g.v<=hi*1.6&&g.v>=lo*0.6);for(const g of near){hi=Math.max(hi,g.v);lo=Math.min(lo,g.v)}
  lo=Math.max(0,lo-(hi-lo)*.08);if(hi===lo)hi=lo+1;const st=niceStep(hi-lo);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
  const X=ds=>pl+dDiff(d0,ds)/span*iw,Y=v=>pt+ih-(v-lo)/(hi-lo)*ih;
- let g='';for(let v=lo;v<=hi+1e-6;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)" stroke-width="1"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="var(--mut)" font-size="11">${fmtGp(v)}</text>`;
- const nT=Math.min(mob?4:6,L.length);let tx='';for(let i=0;i<nT;i++){const ds=dAdd(d0,Math.round(span*i/(nT-1||1)));tx+=`<text x="${X(ds)}" y="${H-8}" text-anchor="${i===0?'start':i===nT-1?'end':'middle'}" fill="var(--mut)" font-size="11">${plDate(ds).slice(0,5)}</text>`}
- const gl=near.map(x=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(x.gp)}" y2="${Y(x.gp)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-pr-4}" y="${Y(x.gp)-6}" text-anchor="end" fill="var(--ink)" font-size="11">Cel: ${esc(x.name)} · ${fmtGp(x.gp)}</text>`).join('');
- const pts=L.map(e=>`${X(e.d).toFixed(1)},${Y(e.gp).toFixed(1)}`).join(' ');
- const area=`${X(L[0].d).toFixed(1)},${pt+ih} ${pts} ${X(L[L.length-1].d).toFixed(1)},${pt+ih}`;
- const dots=L.length<=60?L.map(e=>`<circle cx="${X(e.d)}" cy="${Y(e.gp)}" r="3" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/>`).join(''):'';
- const last=L[L.length-1];
- return `<div class="bankch" data-pts='${esc(JSON.stringify(L.map(e=>[X(e.d),Y(e.gp),e.d,e.gp])))}' data-pl="${pl}" data-pr="${W-pr}" data-pt="${pt}" data-pb="${pt+ih}" data-w="${W}"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Stan konta w czasie">${g}${tx}<polygon points="${area}" fill="var(--gold)" opacity=".08"/>${gl}<polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle cx="${X(last.d)}" cy="${Y(last.gp)}" r="4.5" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/><g class="bx" style="display:none"><line class="bxl" y1="${pt}" y2="${pt+ih}" stroke="var(--mut)" stroke-width="1"/><circle class="bxc" r="5" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/></g></svg><div class="btip" style="display:none"></div></div>`}
+ let g='';for(let v=lo;v<=hi+1e-6;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)" stroke-width="1"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" fill="var(--mut)" font-size="11">${fy(v)}</text>`;
+ const nT=Math.min(mob?4:6,P.length);let tx='';for(let i=0;i<nT;i++){const ds=dAdd(d0,Math.round(span*i/(nT-1||1)));tx+=`<text x="${X(ds)}" y="${H-8}" text-anchor="${i===0?'start':i===nT-1?'end':'middle'}" fill="var(--mut)" font-size="11">${plDate(ds).slice(0,5)}</text>`}
+ const gl=near.map(x=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(x.v)}" y2="${Y(x.v)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-pr-4}" y="${Y(x.v)-6}" text-anchor="end" fill="var(--ink)" font-size="11">${esc(x.label)}</text>`).join('');
+ const pts=P.map(e=>`${X(e.d).toFixed(1)},${Y(e.v).toFixed(1)}`).join(' ');
+ const area=`${X(P[0].d).toFixed(1)},${pt+ih} ${pts} ${X(P[P.length-1].d).toFixed(1)},${pt+ih}`;
+ const dots=P.length<=60?P.map(e=>`<circle cx="${X(e.d)}" cy="${Y(e.v)}" r="3" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/>`).join(''):'';
+ const last=P[P.length-1];
+ return `<div class="bankch" data-f="${fk}" data-pts='${esc(JSON.stringify(P.map(e=>[X(e.d),Y(e.v),e.d,e.v])))}' data-w="${W}"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${esc(aria)}">${g}${tx}<polygon points="${area}" fill="var(--gold)" opacity=".08"/>${gl}<polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle cx="${X(last.d)}" cy="${Y(last.v)}" r="4.5" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/><g class="bx" style="display:none"><line class="bxl" y1="${pt}" y2="${pt+ih}" stroke="var(--mut)" stroke-width="1"/><circle class="bxc" r="5" fill="var(--gold)" stroke="var(--p1)" stroke-width="2"/></g></svg><div class="btip" style="display:none"></div></div>`}
+function bankChart(L,goals){return lineChart(L.map(e=>({d:e.d,v:e.gp})),goals.filter(g=>g.gp>0).map(g=>({v:g.gp,label:'Cel: '+g.name+' · '+fmtGp(g.gp)})),fmtGp,'gp','Stan konta w czasie')}
 function vBank(){const vs=VS.bank,all=bankL(),goals=bankGoals();const last=all[all.length-1],prev=all[all.length-2];
  let L=all;if(vs.per!=='all'&&last){const from=dAdd(today(),-(+vs.per));L=all.filter(e=>e.d>=from);const before=bankAt(all,from);if(before&&before!==L[0])L=[before,...L]}
  const rate=bankRate(all);const ch=(n)=>{if(!last)return null;const r=bankAt(all,dAdd(last.d,-n));return r&&r!==last?last.gp-r.gp:null};
@@ -1168,7 +1170,7 @@ function vBank(){const vs=VS.bank,all=bankL(),goals=bankGoals();const last=all[a
 function bankHover(e){const box=e.target.closest&&e.target.closest('.bankch');if(!box)return;const svg=box.querySelector('svg'),r=svg.getBoundingClientRect(),W=+box.dataset.w,k=W/r.width,x=(e.clientX-r.left)*k;
  const P=JSON.parse(box.dataset.pts);let b=P[0];for(const p of P)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;
  const gx=box.querySelector('.bx'),tip=box.querySelector('.btip');gx.style.display='';gx.querySelector('.bxl').setAttribute('x1',b[0]);gx.querySelector('.bxl').setAttribute('x2',b[0]);const c=gx.querySelector('.bxc');c.setAttribute('cx',b[0]);c.setAttribute('cy',b[1]);
- const i=P.indexOf(b),d=i>0?b[3]-P[i-1][3]:null;tip.innerHTML=`<b>${fmtGp(b[3])}</b><br><span class="muted">${plDate(b[2])}${d!=null?' · '+(d>=0?'+':'−')+fmtGp(Math.abs(d)):''}</span>`;tip.style.display='';
+ const i=P.indexOf(b),d=i>0?b[3]-P[i-1][3]:null,F=TIPF[box.dataset.f]||TIPF.gp;tip.innerHTML=`<b>${F.v(b[3])}</b><br><span class="muted">${plDate(b[2])}${d!=null?' · '+(d>=0?'+':'−')+F.d(Math.abs(d)):''}</span>`;tip.style.display='';
  const px=b[0]/k,py=b[1]/k;tip.style.left=Math.min(Math.max(px-70,0),r.width-150)+'px';tip.style.top=Math.max(py-58,0)+'px'}
 document.addEventListener('pointermove',bankHover);
 document.addEventListener('pointerleave',e=>{},true);
@@ -1223,6 +1225,61 @@ function vCharm(){const D=charmData(),tot=D.tb+D.te,g=S.settings.cpGame,diff=g!=
  <div class="card" style="margin-top:12px"><h3>Echo Wardeni według trudności</h3><p class="small muted" style="margin-top:0">Liczone są tylko stwory Common i Uncommon, bo tylko one mają Echo Wardenów.</p><table>${th}<tbody>${et}${sum(ne+' / '+neA,D.te,D.ae)}</tbody></table></div>
  <div class="card" style="margin-top:12px"><h3>Według klas</h3><table><thead><tr><th class="ns">Klasa</th><th class="ns num">Ukończone</th><th class="ns num">CP Bestiary</th><th class="ns num">Echo Wardeni</th><th class="ns num">CP Echo</th><th class="ns num">Razem</th></tr></thead><tbody>${cls}</tbody></table></div>
  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Stwory, które dają punkty (${D.list.length})</h3><input type="search" id="charmQ" value="${esc(vs.q||'')}" placeholder="Szukaj stwora lub trudności" style="max-width:240px"></div><table><thead><tr><th class="ns">Stwór</th><th class="ns">Klasa</th><th class="ns">Trudność</th><th class="ns num">Bestiary</th><th class="ns num">Echo</th><th class="ns num">Razem</th></tr></thead><tbody>${lst.map(x=>`<tr><td data-l="Stwór">${esc(x.c.name)}</td><td data-l="Klasa">${esc(x.c.cls)}</td><td data-l="Trudność">${DIFF[x.c.d].n}${x.c.o==='v'?' · Very Rare':''}</td><td class="num" data-l="Bestiary">${x.b||'—'}</td><td class="num" data-l="Echo">${x.e||'—'}</td><td class="num" data-l="Razem"><b>${x.b+x.e}</b></td></tr>`).join('')}</tbody></table></div>`}
+
+/* ===== Doświadczenie: automatyczny odczyt z rankingu świata (TibiaData) + historia ===== */
+const TIPF={gp:{v:fmtGp,d:fmtGp},lvl:{v:v=>'poziom '+fmt1(v),d:v=>fmt1(v)+' poz.'},xp:{v:v=>fmtXp(v)+' exp',d:v=>fmtXp(v)+' exp'}};
+function expAt(L){L=Math.floor(L);return Math.round(50/3*(L**3-6*L**2+17*L-12))}
+function lvlOf(x){let L=Math.max(1,Math.floor(Math.cbrt(x*3/50)));while(expAt(L+1)<=x)L++;while(L>1&&expAt(L)>x)L--;return L}
+function lvlF(x){const L=lvlOf(x),a=expAt(L),b=expAt(L+1);return L+(x-a)/(b-a)}
+function fmtXp(v){const a=Math.abs(v);return a>=1e9?fmt1(v/1e9)+' mld':a>=1e6?fmt1(v/1e6)+' mln':a>=1e3?Math.round(v/1e3)+' tys.':String(Math.round(v))}
+VS.exp={per:'30',all:0};
+function xpL(){return (S.settings.xp||[]).slice().sort((a,b)=>a.d<b.d?-1:1)}
+const XPAPI='https://api.tibiadata.com/v4/highscores/';
+const XP={busy:0,msg:'',async find(nick,world,lvl){
+  const want=nick.toLowerCase();for(let p=1;p<=20;p++){const r=await fetch(XPAPI+encodeURIComponent(world)+'/experience/all/'+p);const j=await r.json();
+   if(!j.highscores)throw new Error((j.information&&j.information.status&&j.information.status.message)||'brak danych');
+   const L=j.highscores.highscore_list||[];const x=L.find(e=>e.name.toLowerCase()===want);if(x)return {...x,age:j.highscores.highscore_age};
+   if(!L.length||L[L.length-1].level<Math.min(lvl||0,8)-2)break;if(lvl&&L[L.length-1].level<lvl-30)break}
+  return null},
+ async check(force){if(window.claude||this.busy)return;const st=S.settings;if(!st.nick||!st.world)return;
+  const key='tch.xpchk.'+PROF.id;let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}if(!force&&Date.now()-last<30*60e3)return;
+  this.busy=1;this.msg='Sprawdzam ranking świata '+st.world+'…';if(location.hash==='#exp')render();
+  try{const x=await this.find(st.nick,st.world,st.level);try{localStorage.setItem(key,String(Date.now()))}catch(e){}
+   if(!x){this.msg=`Nie znalazłam „${st.nick}” w rankingu doświadczenia świata ${st.world} (top 1000). Wpisz poziom i exp ręcznie.`;if(force)toast(this.msg)}
+   else{const d=today(),old=st.level;mutate('odczyt exp',()=>{const A=S.settings.xp=(S.settings.xp||[]).filter(e=>e.d!==d);A.push({d,lvl:x.level,exp:x.value,rank:x.rank,src:'auto'});S.settings.level=x.level;if(x.vocation)S.settings.voc=x.vocation},{recent:x.level!==old?`Poziom z rankingu: ${old} → ${x.level}`:''});
+    this.msg=`Odczytano z rankingu: poziom ${x.level}, ${fmt(x.value)} exp, ${x.rank}. miejsce na ${st.world} (ranking sprzed ${x.age} min).`;
+    if(x.level!==old)toast(`Poziom zaktualizowany: ${old} → ${x.level}`,true);else if(force)toast('Dane exp odświeżone',true)}}
+  catch(e){this.msg='Nie udało się pobrać rankingu z TibiaData ('+e.message+'). Spróbuj później albo wpisz dane ręcznie.';if(force)toast(this.msg)}
+  this.busy=0;if(location.hash==='#exp'||location.hash==='')render()}};
+function xpDaily(A){const out=[];for(let i=1;i<A.length;i++){const a=A[i-1],b=A[i],n=Math.max(1,dDiff(a.d,b.d));out.push({d:b.d,g:b.exp-a.exp,n})}return out}
+function vExp(){const vs=VS.exp,A=xpL(),st=S.settings,cl=!!window.claude;const last=A[A.length-1];
+ const curExp=last?last.exp:expAt(st.level||1),curL=last?lvlOf(last.exp):(st.level||1),nx=expAt(curL+1),pc=(curExp-expAt(curL))/(nx-expAt(curL))*100;
+ const at=n=>{if(!last)return null;const r=bankAt(A,dAdd(last.d,-n));return r&&r!==last?{g:last.exp-r.exp,days:dDiff(r.d,last.d)}:null};
+ const r30=at(30)||(A.length>1?{g:last.exp-A[0].exp,days:dDiff(A[0].d,last.d)}:null);const rate=r30&&r30.days>0?r30.g/r30.days:null;
+ const D=xpDaily(A),prevD=D.length?D[D.length-1]:null;
+ const goal=+st.xpGoal||0,gExp=goal?expAt(goal):0,gPc=goal?Math.min(100,curExp/gExp*100):0,gRest=goal?Math.max(0,gExp-curExp):0;
+ const eta=x=>rate&&rate>0?`ok. <b>${Math.ceil(x/rate)}</b> dni (${plDate(dAdd(today(),Math.ceil(x/rate)))})`:'brak tempa do prognozy';
+ let L=A;if(vs.per!=='all'&&last){const from=dAdd(today(),-(+vs.per));L=A.filter(e=>e.d>=from);const b=bankAt(A,from);if(b&&b!==L[0])L=[b,...L]}
+ const DL=xpDaily(L);const per=[['7','7 dni'],['30','30 dni'],['90','90 dni'],['365','Rok'],['all','Cały czas']];
+ const mx=Math.max(1,...DL.map(x=>x.g/x.n));
+ const stp=Math.max(1,Math.ceil(DL.length/(window.innerWidth<=760?5:10))),bars=DL.length?`<div class="xpbars">${DL.map((x,ix)=>{const v=x.g/x.n;return `<div class="xpb" title="${plDate(x.d)}: ${fmt(x.g)} exp${x.n>1?' w '+x.n+' dni ('+fmt(Math.round(v))+'/dzień)':''}"><span style="height:${Math.max(1,Math.max(0,v)/mx*100)}%;${x.n>1?'opacity:.55':''}"></span>${(DL.length-1-ix)%stp===0?`<i>${plDate(x.d).slice(0,5)}</i>`:''}</div>`}).join('')}</div><p class="small muted">Słupek = exp zdobyty od poprzedniego odczytu. Bledsze słupki obejmują kilka dni bez odczytu, pokazany jest średni exp na dzień.</p>`:'<p class="muted small">Słupki pojawią się po dwóch odczytach z różnych dni.</p>';
+ const sg=v=>v==null?'—':`<span style="color:${v>=0?'var(--em)':'var(--red)'}">${v>=0?'+':'−'}${fmtXp(Math.abs(v))}</span>`;
+ const hist=A.slice().reverse().slice(0,vs.all?9999:(window.innerWidth<=760?10:20));
+ return `<h1>Doświadczenie</h1><p class="sub">${cl?'Tutaj (w Claude) strona nie może łączyć się z internetem, więc <b>automatyczny odczyt działa w wersji na GitHub Pages</b>. Tam przy każdym wejściu aplikacja sprawdza publiczny ranking doświadczenia Twojego świata (TibiaData, bez logowania) i zapisuje poziom oraz exp. Tutaj możesz wpisać dane ręcznie; odczyty z GitHub Pages dojdą przez Gist.':'Przy każdym wejściu (najwyżej co 30 min) aplikacja sprawdza publiczny ranking doświadczenia świata <b>'+esc(st.world||'?')+'</b> przez TibiaData (bez logowania) i zapisuje dzisiejszy poziom i exp postaci <b>'+esc(st.nick||'?')+'</b>. Ranking obejmuje top 1000 świata i odświeża się mniej więcej co godzinę.'}</p>
+ ${XP.msg?`<div class="card small" style="margin-bottom:10px">${esc(XP.msg)}</div>`:''}
+ <div class="grid g4">
+  <div class="card kpi" style="cursor:default"><div class="l">Poziom</div><div class="v">${curL}</div><div class="s">${fmt1(pc)}% do ${curL+1}${last&&last.rank?' · '+last.rank+'. miejsce':''}</div><div style="margin-top:6px">${pbar(pc)}</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Ostatni dzień</div><div class="v" style="font-size:22px">${prevD?sg(prevD.g):'—'}</div><div class="s">${prevD?(prevD.n>1?'za '+prevD.n+' dni, ':'')+'do '+plDate(prevD.d):'potrzebne 2 odczyty'}</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">7 / 30 dni</div><div class="v" style="font-size:18px">${sg(at(7)?.g??null)} / ${sg(at(30)?.g??null)}</div><div class="s">exp zdobyty w okresie</div></div>
+  <div class="card kpi" style="cursor:default"><div class="l">Średnio dziennie</div><div class="v" style="font-size:22px">${rate==null?'—':sg(rate)}</div><div class="s">${rate&&rate>0?'następny poziom: '+eta(nx-curExp):'z ostatnich 30 dni'}</div></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;margin-top:12px">
+  <div class="card"><h3>Cel poziomu</h3><form id="xpGoalForm" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label class="fld">Docelowy poziom<input type="number" name="g" min="${curL+1}" value="${goal||''}" placeholder="np. ${Math.ceil((curL+1)/50)*50}" style="width:140px"></label><button class="btn pri" type="submit">Zapisz</button>${goal?'<button class="btn" type="button" data-act="xpgoal-del">Usuń cel</button>':''}</form>
+   ${goal?`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Poziom ${goal}</b><span class="num">${fmt1(gPc)}%</span></div><div style="margin:6px 0">${pbar(gPc,gPc>=100)}</div><div class="small muted">${gRest>0?'brakuje '+fmtXp(gRest)+' exp · '+eta(gRest):'<b style="color:var(--em)">Osiągnięty</b>'}</div></div>`:'<p class="small muted">Ustaw poziom, do którego dążysz. Pasek pokaże postęp w exp, a prognoza powie, kiedy go osiągniesz przy obecnym tempie.</p>'}</div>
+  <div class="card"><h3>Odczyt</h3>${cl?'':`<button class="btn pri" data-act="xp-refresh" ${XP.busy?'disabled':''}>${XP.busy?'Sprawdzam…':'Odśwież z rankingu'}</button><p class="small muted">Albo dopisz ręcznie, np. stan sprzed rozpoczęcia śledzenia:</p>`}
+   <form id="xpForm" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end"><label class="fld">Data<input type="date" name="d" value="${today()}" required></label><label class="fld">Poziom<input type="number" name="l" min="1" required value="${curL}"></label><label class="fld">Exp (opcjonalnie)<input type="text" inputmode="numeric" name="x" placeholder="dokładny exp"></label><button class="btn" type="submit">Zapisz</button></form></div></div>
+ <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Exp zdobyty dziennie</h3><div class="tabs" style="margin:0">${per.map(p=>`<button class="${vs.per===p[0]?'on':''}" data-act="exp-per" data-v="${p[0]}">${p[1]}</button>`).join('')}</div></div>${bars}</div>
+ <div class="card" style="margin-top:12px"><h3>Poziom w czasie</h3>${lineChart(L.map(e=>({d:e.d,v:lvlF(e.exp)})),goal?[{v:goal,label:'Cel: poziom '+goal}]:[],v=>fmt1(v),'lvl','Poziom w czasie')}</div>
+ <div class="card" style="margin-top:12px"><h3>Historia odczytów</h3>${A.length?`<table><thead><tr><th class="ns">Data</th><th class="ns num">Poziom</th><th class="ns num">Exp</th><th class="ns num">Zmiana</th></tr></thead><tbody>${hist.map(e=>{const i=A.indexOf(e),p=A[i-1];return `<tr><td data-l="Data">${plDate(e.d)}${e.src==='auto'?' <span class="tag">ranking</span>':e.est?' <span class="tag">szacunek</span>':''}</td><td class="num" data-l="Poziom"><b>${lvlOf(e.exp)}</b>${e.rank?' <span class="small muted">#'+e.rank+'</span>':''}</td><td class="num" data-l="Exp">${fmt(e.exp)}</td><td class="num" data-l="Zmiana">${p?sg(e.exp-p.exp):'—'} <button class="btn sm" style="margin-left:8px" title="Usuń odczyt" data-act="xp-del" data-d="${e.d}">✕</button></td></tr>`}).join('')}</tbody></table>${A.length>hist.length?`<button class="btn sm" style="margin-top:8px" data-act="xp-all">Pokaż wszystkie (${A.length})</button>`:''}`:'<p class="muted small">Brak odczytów.</p>'}<p class="small muted">Exp to łączne doświadczenie postaci. Przy wpisie bez exp aplikacja przyjmuje początek danego poziomu (oznaczone jako „szacunek”).</p></div>`}
 
 /* ===== Synchronizacja między urządzeniami przez prywatny GitHub Gist ===== */
 const GIST_KEY='tch.gist',GIST_FILE='tch-sync.json';
@@ -1322,7 +1379,7 @@ function importAllApply(){const o=PENDING_ALL;if(!o)return;PENDING_ALL=null;cons
 document.addEventListener('click',e=>{const el=e.target.closest('[data-xact]');if(!el)return;e.preventDefault();const a=el.dataset.xact;if(a==='exp-all')exportAll();else if(a==='imp-all-yes')importAllApply()});
 
 /* ===== Render & events ===== */
-const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,charm:vCharm,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,bank:vBank,split:vSplit};
+const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,charm:vCharm,exp:vExp,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,bank:vBank,split:vSplit};
 let lastRoute=null;
 function render(){const r=route();renderNav();const m=$('#main');const keepFocus=document.activeElement&&m.contains(document.activeElement)?{sel:focusSel(document.activeElement),pos:document.activeElement.selectionStart}:null;
  try{m.innerHTML=VIEWS[r]()}catch(e){console.error(e);m.innerHTML=`<h1>Błąd widoku</h1><p class="red">${esc(e.message)}</p><p class="small muted">Twoje dane są bezpieczne. Spróbuj odświeżyć albo wyeksportuj kopię w Backup & Import.</p>`}
@@ -1375,6 +1432,9 @@ function onFormSubmit(e){if(e.target.id==='logForm'){e.preventDefault();const f=
   const rec={item,value:val,qty:Math.max(1,+f.get('qty')||1),date:f.get('date')||today(),people,holder,boss:f.get('boss')||'',note:f.get('note')||''};VS.split.lastPeople=people;
   if(VS.split.edit){const t=VS.split.edit;mutate('edycja '+item,()=>{const x=S.split.find(z=>z.t===t);if(x)Object.assign(x,rec)},{recent:'Edytowano: '+item});VS.split.edit=null;render();toast('Zapisano zmiany');return}
   mutate('przedmiot '+item,()=>{S.split.push({t:Date.now(),...rec,status:'czeka'})},{recent:`Podział: ${item} (${fmtGp(val*rec.qty)}) na ${people.length} os.`});toast('Dodano: '+item+' – '+fmtGp(val*rec.qty/people.length)+' na osobę',true);return}
+ if(e.target.id==='xpForm'){e.preventDefault();const f=new FormData(e.target);const d=f.get('d')||today(),l=+f.get('l'),xs=String(f.get('x')||'').replace(/[\s.,]/g,'');let x=xs?+xs:null,est=false;if(!l||l<1){toast('Podaj poziom.');return}if(x==null||isNaN(x)){x=expAt(l);est=true}else if(lvlOf(x)!==l){toast('Ten exp odpowiada poziomowi '+lvlOf(x)+', nie '+l+'. Sprawdź liczby.');return}
+  mutate('odczyt exp',()=>{const A=S.settings.xp=(S.settings.xp||[]).filter(e=>e.d!==d);A.push({d,lvl:l,exp:x,src:'ręcznie',est});if(d>=today()||!(S.settings.xp||[]).some(e=>e.d>d))S.settings.level=l},{recent:'Odczyt exp '+d+': poziom '+l});toast('Zapisano odczyt',true);return}
+ if(e.target.id==='xpGoalForm'){e.preventDefault();const g=+new FormData(e.target).get('g');mutate('cel poziomu',()=>{S.settings.xpGoal=g>0?g:null},{});return}
  if(e.target.id==='cpGameForm'){e.preventDefault();const v=String(new FormData(e.target).get('v')||'').replace(/[\s.,]/g,'');mutate('CP w grze',()=>{S.settings.cpGame=v===''?null:+v},{});return}
  if(e.target.id==='bankForm'){e.preventDefault();const f=new FormData(e.target);const d=f.get('d')||today(),gp=parseGp(f.get('gp'));if(isNaN(gp)||gp<0){toast('Nie rozumiem kwoty. Wpisz np. 245.5kk albo 1200000.');return}
   mutate('stan konta',()=>{const B=S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d);B.push({d,gp})},{recent:'Stan konta '+d+': '+fmtGp(gp)});toast('Zapisano stan: '+fmtGp(gp),true);return}
@@ -1388,8 +1448,8 @@ function onFormSubmit(e){if(e.target.id==='logForm'){e.preventDefault();const f=
  if(e.target.id==='bossForm'){e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')||'').trim();if(!name)return;const cb={id:'b-'+slug(name)+'-custom',name,cat:f.get('cat'),cd:f.get('cd')===''?null:+f.get('cd'),hp:f.get('hp')?+f.get('hp'):null,loc:f.get('loc')||'',custom:1};
   if(G.byId[cb.id]){toast('Już istnieje');return}mutate('dodanie bossa',()=>{S.customBoss=S.customBoss||[];S.customBoss.push(cb);addCustomBoss(cb)},{recent:'Dodano bossa: '+name});closeModal()}}
 document.addEventListener('submit',e=>{e.preventDefault();onFormSubmit(e)});
-function trySubmit(form){if(!form||!/^(logForm|goldForm|bankForm|bgoalForm|cpGameForm|splitForm|partyForm|bossForm)$/.test(form.id))return false;if(form.reportValidity&&!form.reportValidity())return true;onFormSubmit({target:form,preventDefault(){}});return true}
-document.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form&&/^(logForm|goldForm|bankForm|bgoalForm|cpGameForm|splitForm|partyForm|bossForm)$/.test(b.form.id)){e.preventDefault();e.stopPropagation();trySubmit(b.form)}},true);
+function trySubmit(form){if(!form||!/^(logForm|goldForm|bankForm|bgoalForm|cpGameForm|xpForm|xpGoalForm|splitForm|partyForm|bossForm)$/.test(form.id))return false;if(form.reportValidity&&!form.reportValidity())return true;onFormSubmit({target:form,preventDefault(){}});return true}
+document.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form&&/^(logForm|goldForm|bankForm|bgoalForm|cpGameForm|xpForm|xpGoalForm|splitForm|partyForm|bossForm)$/.test(b.form.id)){e.preventDefault();e.stopPropagation();trySubmit(b.form)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.form&&!/checkbox|radio/.test(e.target.type)){if(trySubmit(e.target.form))e.preventDefault()}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
  if(el.tagName==='INPUT'&&el.type!=='button')return;
@@ -1434,6 +1494,11 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'gold-del':{const t=+el.dataset.t;const e=S.gold.find(x=>x.t===t);mutate('usunięcie dropu',()=>{S.gold=S.gold.filter(x=>x.t!==t)},{recent:'Usunięto drop: '+(e?e.item:'')});toast('Usunięto drop',true);break}
   case 'gold-edit':VS.gold.edit=+el.dataset.t;render();window.scrollTo(0,0);break;
   case 'charm-txt':modal(`<h3>Zestawienie Charm Points</h3><textarea readonly style="width:100%;height:50vh;font:12px/1.4 ui-monospace,monospace">${esc(charmText(charmData()))}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" data-act="copy-modal">Kopiuj</button><button class="btn" data-act="modal-close">Zamknij</button></div>`);break;
+  case 'exp-per':VS.exp.per=el.dataset.v;render();break;
+  case 'xp-all':VS.exp.all=1;render();break;
+  case 'xp-refresh':XP.check(true);break;
+  case 'xpgoal-del':mutate('cel poziomu',()=>{S.settings.xpGoal=null},{});break;
+  case 'xp-del':{const d=el.dataset.d;mutate('usunięcie odczytu',()=>{S.settings.xp=(S.settings.xp||[]).filter(x=>x.d!==d)},{recent:'Usunięto odczyt exp z '+d});break}
   case 'bank-per':VS.bank.per=el.dataset.v;render();break;
   case 'bank-all':VS.bank.all=1;render();break;
   case 'bank-del':{const d=el.dataset.d;mutate('usunięcie stanu',()=>{S.settings.bank=(S.settings.bank||[]).filter(x=>x.d!==d)},{recent:'Usunięto stan konta z '+d});toast('Usunięto wpis',true);break}
@@ -1471,7 +1536,7 @@ function addCustomBoss(cb){const b={id:cb.id,rid:null,name:cb.name,cat:cb.cat,cd
 (function init(){
  G=parseGame();G.byId={};for(const c of G.C){c.kind='c';G.byId[c.id]=c}for(const b of G.B){b.kind='b';G.byId[b.id]=b}
 for(const x of GOLD_SRC){x.kind='x';G.byId[x.id]=x}
- loadState();renderProf();document.addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b){switchProfile(b.dataset.prof);return}const m=e.target.closest('[data-mnav]');if(m){mnav(m.dataset.mnav==='open')}});
+ loadState();renderProf();setTimeout(()=>XP.check(false),1500);document.addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b){switchProfile(b.dataset.prof);return}const m=e.target.closest('[data-mnav]');if(m){mnav(m.dataset.mnav==='open')}});
  document.getElementById('nav').addEventListener('click',e=>{if(e.target.closest('a'))mnav(false)});
  document.getElementById('btnSave').onclick=()=>{Persist.lsSave();Persist.flush();toast(Persist.db?'Zapisano (chmura + przeglądarka)':'Zapisano w przeglądarce – pamiętaj o eksporcie JSON')};
  document.getElementById('btnUndo').onclick=undo;document.getElementById('veil').onclick=()=>{mnav(false);closeDrawer()};
