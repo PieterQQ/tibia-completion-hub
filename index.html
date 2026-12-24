@@ -1259,7 +1259,7 @@ const XP={busy:0,msg:'',async find(nick,world,lvl){
    const L=j.highscores.highscore_list||[];const x=L.find(e=>e.name.toLowerCase()===want);if(x)return {...x,age:j.highscores.highscore_age};
    if(!L.length||L[L.length-1].level<Math.min(lvl||0,8)-2)break;if(lvl&&L[L.length-1].level<lvl-30)break}
   return null},
- async check(force){if(window.claude||this.busy)return;const st=S.settings;if(!st.nick||!st.world)return;
+ async check(force){if(window.claude||this.busy)return;const st=S.settings;if(!st.nick)return;if(!st.world)st.world='Nevia';
   const key='tch.xpchk.'+PROF.id;let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}if(!force&&Date.now()-last<30*60e3)return;
   this.busy=1;this.msg='Sprawdzam ranking świata '+st.world+'…';if(location.hash==='#exp')render();
   try{const x=await this.find(st.nick,st.world,st.level);try{localStorage.setItem(key,String(Date.now()))}catch(e){}
