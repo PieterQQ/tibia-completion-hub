@@ -1336,10 +1336,11 @@ const Gist={cfg:null,busy:false,again:false,timer:null,state:'off',msg:'',last:0
    const R=await this.readRemote(),rp=R.profiles||{};
    const out={v:1,app:APP_VERSION,updated:Date.now(),profiles:{},shared:null};let gotNew=[],push=false;
    for(const p of PROFILES){const L=this.localProfile(p),Rm=rp[p.id],lu=this.upd(L),ru=this.upd(Rm);
-    if(Rm&&ru>lu){out.profiles[p.id]=Rm;gotNew.push(p.name);
+    const nL=L?Object.keys(L.prog||{}).length:0,nR=Rm?Object.keys(Rm.prog||{}).length:0;
+    if(Rm&&((ru>lu&&!(nR===0&&nL>0))||(nL===0&&nR>0))){out.profiles[p.id]=Rm;gotNew.push(p.name);
      if(p.id===PROF.id){const sp=S.split,pa=S.party;S=JSON.parse(JSON.stringify(Rm));S.split=sp;S.party=pa;normS();HIST.length=0;updUndo()}
      else{try{const o=JSON.parse(JSON.stringify(Rm));localStorage.setItem(p.ls,JSON.stringify(o))}catch(e){}}}
-    else if(L){out.profiles[p.id]=this.strip(L);if(lu>ru)push=true}
+    else if(L){out.profiles[p.id]=this.strip(L);if(lu>ru||(nR===0&&nL>0))push=true}
     else if(Rm)out.profiles[p.id]=Rm}
    const ls=Persist.lsShared(),rs=R.shared,lsu=ls.upd||0,rsu=(rs&&rs.upd)||0;
    if(rs&&rsu>lsu){out.shared=rs;Persist.setShared(rs);S.split=JSON.parse(JSON.stringify(rs.split||[]));S.party=JSON.parse(JSON.stringify(rs.party||[]));gotNew.push('Podział lootu')}
@@ -1363,11 +1364,13 @@ const Gist={cfg:null,busy:false,again:false,timer:null,state:'off',msg:'',last:0
   return `<div class="card" style="border-color:var(--em);margin-bottom:12px"><h3>Synchronizacja między urządzeniami – włączona</h3>
    <p class="small" id="gistStat">${this.statHtml()}</p>
    <p class="small muted">Gist: ${this.cfg.id?`<a href="https://gist.github.com/${esc(this.cfg.id)}" target="_blank" rel="noopener">${esc(this.cfg.id)}</a>`:'zostanie utworzony przy pierwszej synchronizacji'} · zmiany wysyłają się automatycznie po kilku sekundach.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-gact="sync">Synchronizuj teraz</button><button class="btn" data-gact="disconnect">Odłącz to urządzenie</button></div></div>`}};
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-gact="sync">Synchronizuj teraz</button><button class="btn" data-gact="hist">Historia wersji / przywróć</button><button class="btn" data-gact="disconnect">Odłącz to urządzenie</button></div></div>`}};
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-gact]');if(!el)return;e.preventDefault();const a=el.dataset.gact;
  if(a==='connect'){const v=(document.getElementById('gistTok')||{}).value||'';const tok=v.trim();if(!tok){toast('Wklej token');return}
   Gist.cfg={token:tok};Gist.save();render();await Gist.sync(true);if(Gist.state==='err'&&/401|token/.test(Gist.msg)){Gist.cfg=null;Gist.save();render()}else render()}
  else if(a==='sync')Gist.sync(true);
+ else if(a==='hist')gistHistory();
+ else if(a==='rev')gistRevision(el.dataset.v);
  else if(a==='disconnect'){Gist.cfg=null;Gist.save();Gist.state='off';render();setSave();toast('Odłączono. Dane na tym urządzeniu zostały, Gist też.')}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='gistTok'){e.preventDefault();document.querySelector('[data-gact=connect]').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Gist.schedule(300)});
@@ -1400,6 +1403,21 @@ function importAllApply(){const o=PENDING_ALL;if(!o)return;PENDING_ALL=null;cons
  if(Persist.db){(async()=>{for(const p of PROFILES){if(p.id===PROF.id||!o.profiles[p.id])continue;const keep=PROF;PROF=p;const cur=S;try{S=JSON.parse(localStorage.getItem(p.ls));S.split=cur.split;S.party=cur.party;const b=Persist.buckets();for(const [k,v] of Object.entries(b))if(k.startsWith('st/'+p.pre)&&(p.pre||!/^st\/zp-/.test(k)))await Persist.db.doc(k).set(v)}catch(e){}S=cur;PROF=keep}})()}
  toast('Zaimportowano: '+PROFILES.filter(p=>o.profiles[p.id]).map(p=>p.name).join(', '))}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-xact]');if(!el)return;e.preventDefault();const a=el.dataset.xact;if(a==='exp-all')exportAll();else if(a==='imp-all-yes')importAllApply()});
+
+/* ===== Historia wersji Gista – podgląd i przywrócenie ===== */
+const agoTxt=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'przed chwilą':m<60?m+' min temu':m<1440?Math.floor(m/60)+' godz. '+(m%60)+' min temu':Math.floor(m/1440)+' dni temu'};
+async function gistHistory(){if(!Gist.on()||!Gist.cfg.id){toast('Najpierw połącz Gista');return}
+ modal('<h2>Historia wersji Gista</h2><p class="small muted">Wczytuję…</p>');
+ try{const L=await Gist.api('/gists/'+Gist.cfg.id+'/commits?per_page=60');const hour=Date.now()-36e5;let mark=L.findIndex(c=>new Date(c.committed_at).getTime()<=hour);
+  modal(`<h2>Historia wersji Gista</h2><p class="small">Każda synchronizacja zapisuje nową wersję. Wybierz wersję, zobacz ile danych ma każda postać, i przywróć ją. Przywrócenie <b>zastąpi</b> postępy postaci na tym urządzeniu i zapisze tę wersję w Giście jako najnowszą (żadna wersja nie jest kasowana – zawsze możesz wrócić).</p>
+  <div class="scroll" style="max-height:60vh"><table><thead><tr><th class="ns">Kiedy</th><th class="ns">Data</th><th class="ns num">Zmiana</th><th class="ns"></th></tr></thead><tbody>${L.map((c,i)=>{const t=new Date(c.committed_at).getTime();const ch=c.change_status||{};return `<tr style="${i===mark?'background:rgba(212,175,55,.12)':''}"><td>${agoTxt(t)}${i===0?' <span class="tag em">obecna</span>':''}${i===mark?' <span class="tag org">~godzinę temu</span>':''}</td><td class="small">${new Date(t).toLocaleString('pl-PL')}</td><td class="num small">${ch.additions!=null?'+'+ch.additions+' / −'+(ch.deletions||0):''}</td><td><button class="btn sm ${i===mark?'pri':''}" data-gact="rev" data-v="${esc(c.version)}">Podgląd</button></td></tr>`}).join('')}</tbody></table></div>
+  <div style="margin-top:10px"><button class="btn" data-act="close-modal">Zamknij</button></div>`)}
+ catch(e){modal(`<h2>Historia wersji Gista</h2><p class="red">Nie udało się pobrać historii: ${esc(e.message||String(e))}</p><button class="btn" data-act="close-modal">Zamknij</button>`)}}
+async function gistRevision(v){try{const g=await Gist.api('/gists/'+Gist.cfg.id+'/'+v);const f=g.files&&g.files[GIST_FILE];if(!f){toast('Ta wersja nie zawiera danych');return}
+  let txt=f.content;if(f.truncated){const r=await fetch(f.raw_url,{cache:'no-store'});txt=await r.text()}
+  const o=JSON.parse(txt||'{}');if(!o.profiles||!Object.keys(o.profiles).length){toast('Ta wersja jest pusta');return}
+  importAllPreview({profiles:o.profiles,shared:o.shared||{}})}
+ catch(e){toast('Nie udało się wczytać wersji: '+(e.message||e))}}
 
 /* ===== Render & events ===== */
 const VIEWS={dashboard:vDashboard,bestiary:vBestiary,soulcores:vSoulCores,soulpits:vSoulpits,echo:vEcho,charm:vCharm,exp:vExp,optimizer:vOptimizer,routes:vRoutes,bosstiary:vBosstiary,solo:vSolo,rotation:vRotation,log:vLog,stats:vStats,settings:vSettings,backup:vBackup,gold:vGold,bank:vBank,split:vSplit};
